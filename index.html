@@ -3,80 +3,226 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Live Gate QR Scanner</title>
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <title>Gate Pass Scanner • Hindustani Music Event</title>
   <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #141b29;
+      --border: #232f46;
+      --primary: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #0f1115;
-      color: #fff;
-      height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+    }
+
+    /* Top Header & Live Counter */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
       justify-content: space-between;
     }
-    .header {
-      padding: 14px;
-      background: #1a1d24;
-      text-align: center;
-      font-size: 17px;
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+    .counter-pill {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      border-bottom: 1px solid #2c313c;
+      text-align: right;
     }
-    #reader-wrapper {
+
+    /* Camera Viewport */
+    .scanner-section {
+      position: relative;
       width: 100%;
-      max-width: 450px;
-      margin: auto;
-      padding: 10px;
+      max-width: 480px;
+      margin: 12px auto 0;
+      padding: 0 14px;
     }
-    #reader {
+    .video-box {
+      position: relative;
       width: 100%;
-      border-radius: 14px;
+      aspect-ratio: 1 / 1;
+      max-height: 340px;
+      background: #000;
+      border-radius: 18px;
       overflow: hidden;
-      border: 2px solid #2c313c;
+      border: 2px solid var(--border);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
     }
-    #status-bar {
-      padding: 20px 16px;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 700;
-      min-height: 115px;
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Animated Scan Frame Overlay */
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s ease;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 42%, rgba(0,0,0,0.55) 75%);
     }
-    .scanning { background: #1a1d24; color: #9aa0a6; }
-    .checking { background: #fbbc04; color: #000; }
-    .valid { background: #1e8e3e; color: #fff; }
-    .invalid { background: #d93025; color: #fff; }
-    .sub-text { font-size: 13px; font-weight: 400; margin-top: 5px; opacity: 0.95; }
-    .manual-bar {
+    .scan-frame {
+      width: 210px;
+      height: 210px;
+      border: 2px solid rgba(59, 130, 246, 0.85);
+      border-radius: 16px;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.1);
+    }
+    .scan-line {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      height: 2px;
+      background: #60a5fa;
+      box-shadow: 0 0 8px #3b82f6;
+      animation: scanMove 2s infinite ease-in-out;
+    }
+    @keyframes scanMove {
+      0%, 100% { top: 10px; }
+      50% { top: 196px; }
+    }
+
+    /* Camera Controls (Torch & Switch) */
+    .cam-controls {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
       display: flex;
-      gap: 6px;
-      padding: 10px 14px;
-      background: #15181e;
-      border-top: 1px solid #2c313c;
+      gap: 8px;
+      z-index: 10;
     }
-    .manual-bar input {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #3c4043;
-      background: #20242c;
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(6px);
       color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn.active { background: var(--warning); color: #000; border-color: var(--warning); }
+
+    /* Status Result Card */
+    .status-wrap {
+      width: 100%;
+      max-width: 480px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+    .status-card {
+      padding: 16px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      transition: all 0.2s ease;
+    }
+    .status-card.ready { border-color: var(--border); }
+    .status-card.checking { background: rgba(245, 158, 11, 0.15); border-color: var(--warning); color: #fcd34d; }
+    .status-card.valid { background: rgba(16, 185, 129, 0.18); border-color: var(--success); color: #6ee7b7; }
+    .status-card.invalid { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: #fca5a5; }
+    .status-title { font-size: 17px; font-weight: 700; }
+    .status-sub { font-size: 13px; margin-top: 4px; opacity: 0.9; }
+    .retry-btn {
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* Recent Check-Ins Log */
+    .recent-box {
+      width: 100%;
+      max-width: 480px;
+      margin: 12px auto;
+      padding: 0 14px;
+      flex: 1;
+    }
+    .recent-header {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .recent-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .recent-item:last-child { border-bottom: none; }
+    .badge-ok { color: #34d399; font-weight: 600; }
+    .badge-no { color: #f87171; font-weight: 600; }
+
+    /* Manual Backup Input */
+    .manual-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      max-width: 480px;
+      width: 100%;
+      margin: auto auto 0;
+    }
+    .manual-footer input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
       font-size: 14px;
       text-transform: uppercase;
     }
-    .manual-bar button {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: none;
-      background: #1a73e8;
+    .manual-footer button {
+      background: var(--primary);
       color: #fff;
+      border: none;
+      padding: 0 18px;
+      border-radius: 10px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -84,98 +230,240 @@
 </head>
 <body>
 
-  <div class="header">LIVE GATE QR SCANNER</div>
-
-  <div id="reader-wrapper">
-    <div id="reader"></div>
+  <div class="topbar">
+    <div class="brand">
+      <h1>EVENT GATE PASS</h1>
+      <span>Live QR Verification System</span>
+    </div>
+    <div class="counter-pill">Verified: <span id="verified-count">0</span></div>
   </div>
 
-  <div>
-    <div id="status-bar" class="scanning">ক্যামেরা চালু হচ্ছে...</div>
-    
-    <div class="manual-bar">
-      <input type="text" id="manual-id" placeholder="Backup ID: HME-XXXXXXXX">
-      <button onclick="manualCheck()">Verify</button>
+  <div class="scanner-section">
+    <div class="video-box">
+      <video id="video" playsinline autoplay muted></video>
+      <div class="scan-overlay">
+        <div class="scan-frame"><div class="scan-line"></div></div>
+      </div>
+      <div class="cam-controls">
+        <button class="icon-btn" id="torch-btn" onclick="toggleTorch()" style="display:none;">Flash</button>
+        <button class="icon-btn" onclick="switchCamera()">Flip</button>
+      </div>
     </div>
   </div>
+
+  <div class="status-wrap">
+    <div class="status-card ready" id="status-card">
+      <div class="status-title" id="status-title">ক্যামেরা চালু হচ্ছে...</div>
+      <div class="status-sub" id="status-sub">অনুগ্রহ করে ১ সেকেন্ড অপেক্ষা করুন</div>
+      <button class="retry-btn" id="retry-btn" onclick="startCamera()">Start Camera</button>
+    </div>
+  </div>
+
+  <div class="recent-box">
+    <div class="recent-header">Recent Gate Activity</div>
+    <div class="recent-list" id="recent-list">
+      <div style="color: var(--muted); text-align:center; padding: 8px 0;">এখনো কোনো স্ক্যান করা হয়নি</div>
+    </div>
+  </div>
+
+  <div class="manual-footer">
+    <input type="text" id="manual-id" placeholder="Manual ID (HME-XXXXXXXX)">
+    <button onclick="verifyManual()">Check</button>
+  </div>
+
+  <canvas id="scan-canvas" style="display:none;"></canvas>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHTUq5uaR9bLH6Z5ltDBKu-I-TkSqV6AWapyVMt89aM3vrcseQQdnDa21qwLzAgD6H/exec";
 
-    let isProcessing = false;
-    let html5QrCode;
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("scan-canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-    function playBeep(type) {
+    let stream = null;
+    let facingMode = "environment";
+    let torchOn = false;
+    let isProcessing = false;
+    let detector = null;
+    let scanTimer = null;
+    let recentLogs = [];
+
+    // Audio & Vibration Feedback
+    function feedback(type) {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = type === "error" ? "sawtooth" : "sine";
+        if (navigator.vibrate) {
+          navigator.vibrate(type === "valid" ? [100] : [200, 100, 200]);
+        }
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        osc.type = type === "invalid" ? "sawtooth" : "sine";
         osc.frequency.setValueAtTime(
-          type === "detect" ? 600 : (type === "success" ? 950 : 200),
-          ctx.currentTime
+          type === "detect" ? 650 : (type === "valid" ? 960 : 210),
+          audioCtx.currentTime
         );
-        osc.connect(ctx.destination);
+        osc.connect(audioCtx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + (type === "error" ? 0.4 : 0.14));
+        osc.stop(audioCtx.currentTime + (type === "invalid" ? 0.35 : 0.14));
       } catch (e) {}
     }
 
-    function verifyTicket(code) {
+    function setStatus(state, title, sub, showRetry = false) {
+      const card = document.getElementById("status-card");
+      card.className = "status-card " + state;
+      document.getElementById("status-title").innerText = title;
+      document.getElementById("status-sub").innerText = sub;
+      document.getElementById("retry-btn").style.display = showRetry ? "inline-block" : "none";
+    }
+
+    function addLog(name, id, isValid) {
+      recentLogs.unshift({ name, id, isValid });
+      if (recentLogs.length > 6) recentLogs.pop();
+      const list = document.getElementById("recent-list");
+      list.innerHTML = recentLogs.map(item => `
+        <div class="recent-item">
+          <span><strong>${item.name}</strong> (${item.id})</span>
+          <span class="${item.isValid ? 'badge-ok' : 'badge-no'}">${item.isValid ? 'ALLOWED' : 'BLOCKED'}</span>
+        </div>
+      `).join("");
+    }
+
+    // Load initial verified count
+    fetch(`${SCRIPT_URL}?action=stats`)
+      .then(r => r.json())
+      .then(d => { if (d.totalVerified !== undefined) document.getElementById("verified-count").innerText = d.totalVerified; })
+      .catch(() => {});
+
+    // Initialize QR Engine (Native Hardware BarcodeDetector + jsQR fallback)
+    async function initDetector() {
+      if ("BarcodeDetector" in window) {
+        try {
+          detector = new BarcodeDetector({ formats: ["qr_code"] });
+          return;
+        } catch (e) {}
+      }
+      // Fallback library loaded asynchronously without blocking camera
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
+      document.head.appendChild(script);
+    }
+
+    async function startCamera() {
+      if (scanTimer) clearInterval(scanTimer);
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+      torchOn = false;
+      document.getElementById("torch-btn").classList.remove("active");
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+
+        // Check flashlight support
+        const track = stream.getVideoTracks()[0];
+        const caps = track.getCapabilities ? track.getCapabilities() : {};
+        document.getElementById("torch-btn").style.display = caps.torch ? "inline-block" : "none";
+
+        setStatus("ready", "Ready to Scan", "QR Code ফ্রেমের ভেতর ধরুন");
+        startScanLoop();
+      } catch (err) {
+        setStatus(
+          "invalid",
+          "Camera Access পাওয়া যায়নি",
+          "ব্রাউজারের Address Bar থেকে Camera Permission Allow করে নিচের বাটনে চাপ দিন",
+          true
+        );
+      }
+    }
+
+    function startScanLoop() {
+      scanTimer = setInterval(async () => {
+        if (isProcessing || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+
+        // 1. Fast Native Android Hardware Detector
+        if (detector) {
+          try {
+            const barcodes = await detector.detect(video);
+            if (barcodes.length > 0 && barcodes[0].rawValue) {
+              processTicket(barcodes[0].rawValue);
+              return;
+            }
+          } catch (e) {}
+        }
+
+        // 2. Fallback jsQR Detector
+        if (window.jsQR) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+          if (code && code.data) {
+            processTicket(code.data);
+          }
+        }
+      }, 150);
+    }
+
+    function processTicket(rawCode) {
       if (isProcessing) return;
       isProcessing = true;
-      playBeep("detect");
-      try { html5QrCode.pause(true); } catch (e) {}
+      feedback("detect");
+      setStatus("checking", "Verifying Ticket...", rawCode);
 
-      const bar = document.getElementById("status-bar");
-      bar.className = "checking";
-      bar.innerHTML = `ভেরিফাই করা হচ্ছে...<div class="sub-text">${code}</div>`;
-
-      fetch(`${SCRIPT_URL}?ticket=${encodeURIComponent(code)}`)
+      fetch(`${SCRIPT_URL}?ticket=${encodeURIComponent(rawCode)}`)
         .then(res => res.json())
         .then(data => {
-          bar.className = data.valid ? "valid" : "invalid";
-          bar.innerHTML = data.message;
-          playBeep(data.valid ? "success" : "error");
+          setStatus(data.valid ? "valid" : "invalid", data.title, data.subtitle);
+          feedback(data.valid ? "valid" : "invalid");
+
+          if (data.totalVerified !== undefined) {
+            document.getElementById("verified-count").innerText = data.totalVerified;
+          }
+          addLog(data.guestName || "Guest", data.ticketId || rawCode, data.valid);
           if (data.valid) document.getElementById("manual-id").value = "";
-          resetScanner();
+
+          setTimeout(() => {
+            setStatus("ready", "Ready to Scan", "পরবর্তী অতিথির QR Code ধরুন");
+            isProcessing = false;
+          }, 2200);
         })
         .catch(() => {
-          bar.className = "invalid";
-          bar.innerHTML = `Network Error!<div class="sub-text">ইন্টারনেট চেক করে আবার ধরুন</div>`;
-          playBeep("error");
-          resetScanner();
+          setStatus("invalid", "Network Error!", "ইন্টারনেট সংযোগ দুর্বল, আবার চেষ্টা করুন");
+          feedback("invalid");
+          setTimeout(() => {
+            setStatus("ready", "Ready to Scan", "QR Code ফ্রেমের ভেতর ধরুন");
+            isProcessing = false;
+          }, 2000);
         });
     }
 
-    function resetScanner() {
-      setTimeout(() => {
-        const bar = document.getElementById("status-bar");
-        bar.className = "scanning";
-        bar.innerText = "QR Code ক্যামেরার সামনে ধরুন...";
-        try { html5QrCode.resume(); } catch (e) {}
-        isProcessing = false;
-      }, 2000);
-    }
-
-    function manualCheck() {
+    function verifyManual() {
       const val = document.getElementById("manual-id").value.trim();
-      if (val) verifyTicket(val);
+      if (val) processTicket(val);
     }
 
-    window.addEventListener("load", () => {
-      html5QrCode = new Html5Qrcode("reader");
-      html5QrCode.start(
-        { facingMode: "environment" },
-        { fps: 20, qrbox: { width: 250, height: 250 } },
-        (decodedText) => verifyTicket(decodedText)
-      ).then(() => {
-        document.getElementById("status-bar").innerText = "QR Code ক্যামেরার সামনে ধরুন...";
-      }).catch(() => {
-        const bar = document.getElementById("status-bar");
-        bar.className = "invalid";
-        bar.innerHTML = `Camera Permission Denied<div class="sub-text">ব্রাউজারের Address Bar থেকে Camera Allow করুন</div>`;
-      });
-    });
+    function switchCamera() {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      startCamera();
+    }
+
+    async function toggleTorch() {
+      if (!stream) return;
+      const track = stream.getVideoTracks()[0];
+      try {
+        torchOn = !torchOn;
+        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+        document.getElementById("torch-btn").classList.toggle("active", torchOn);
+      } catch (e) {}
+    }
+
+    initDetector();
+    startCamera();
   </script>
 </body>
 </html>
