@@ -22,6 +22,7 @@
       text-align: center;
       font-size: 17px;
       font-weight: 700;
+      letter-spacing: 0.5px;
       border-bottom: 1px solid #2c313c;
     }
     #reader-wrapper {
@@ -46,12 +47,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      transition: background 0.2s ease;
     }
     .scanning { background: #1a1d24; color: #9aa0a6; }
     .checking { background: #fbbc04; color: #000; }
     .valid { background: #1e8e3e; color: #fff; }
     .invalid { background: #d93025; color: #fff; }
-    .sub-text { font-size: 13px; font-weight: 400; margin-top: 5px; }
+    .sub-text { font-size: 13px; font-weight: 400; margin-top: 5px; opacity: 0.95; }
     .manual-bar {
       display: flex;
       gap: 6px;
@@ -89,7 +91,7 @@
   </div>
 
   <div>
-    <div id="status-bar" class="scanning">Camera chalu hocche...</div>
+    <div id="status-bar" class="scanning">ক্যামেরা চালু হচ্ছে...</div>
     
     <div class="manual-bar">
       <input type="text" id="manual-id" placeholder="Backup ID: HME-XXXXXXXX">
@@ -98,8 +100,7 @@
   </div>
 
   <script>
-    // EKHANE APNAR APPS SCRIPT WEB APP URL BOSAN
-    const SCRIPT_URL = https://script.google.com/macros/s/AKfycbyHTUq5uaR9bLH6Z5ltDBKu-I-TkSqV6AWapyVMt89aM3vrcseQQdnDa21qwLzAgD6H/exec;
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHTUq5uaR9bLH6Z5ltDBKu-I-TkSqV6AWapyVMt89aM3vrcseQQdnDa21qwLzAgD6H/exec";
 
     let isProcessing = false;
     let html5QrCode;
@@ -121,18 +122,13 @@
 
     function verifyTicket(code) {
       if (isProcessing) return;
-      if (SCRIPT_URL.includes("PASTE_YOUR")) {
-        alert("index.html file-e apnar Apps Script Web App URL bosan!");
-        return;
-      }
-
       isProcessing = true;
       playBeep("detect");
       try { html5QrCode.pause(true); } catch (e) {}
 
       const bar = document.getElementById("status-bar");
       bar.className = "checking";
-      bar.innerHTML = `Verifying...<div class="sub-text">${code}</div>`;
+      bar.innerHTML = `ভেরিফাই করা হচ্ছে...<div class="sub-text">${code}</div>`;
 
       fetch(`${SCRIPT_URL}?ticket=${encodeURIComponent(code)}`)
         .then(res => res.json())
@@ -145,7 +141,7 @@
         })
         .catch(() => {
           bar.className = "invalid";
-          bar.innerHTML = `Network Error!<div class="sub-text">Internet check kore abar dhorun</div>`;
+          bar.innerHTML = `Network Error!<div class="sub-text">ইন্টারনেট চেক করে আবার ধরুন</div>`;
           playBeep("error");
           resetScanner();
         });
@@ -155,7 +151,7 @@
       setTimeout(() => {
         const bar = document.getElementById("status-bar");
         bar.className = "scanning";
-        bar.innerText = "QR Code camera-r samne dhorun...";
+        bar.innerText = "QR Code ক্যামেরার সামনে ধরুন...";
         try { html5QrCode.resume(); } catch (e) {}
         isProcessing = false;
       }, 2000);
@@ -173,11 +169,11 @@
         { fps: 20, qrbox: { width: 250, height: 250 } },
         (decodedText) => verifyTicket(decodedText)
       ).then(() => {
-        document.getElementById("status-bar").innerText = "QR Code camera-r samne dhorun...";
+        document.getElementById("status-bar").innerText = "QR Code ক্যামেরার সামনে ধরুন...";
       }).catch(() => {
         const bar = document.getElementById("status-bar");
         bar.className = "invalid";
-        bar.innerHTML = `Camera Permission Denied<div class="sub-text">Browser address bar theke Camera Allow korun</div>`;
+        bar.innerHTML = `Camera Permission Denied<div class="sub-text">ব্রাউজারের Address Bar থেকে Camera Allow করুন</div>`;
       });
     });
   </script>
