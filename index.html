@@ -3,29 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Gate Pass Scanner • Hindustani Music Event</title>
+  <title>Gate Verification System • Hindustani Music Event</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #141b29;
-      --border: #232f46;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-elevated: #1a2333;
+      --border: #263248;
       --primary: #3b82f6;
+      --primary-hover: #2563eb;
       --success: #10b981;
       --danger: #ef4444;
       --warning: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
     }
 
+    /* Top Header */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -33,38 +39,64 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
-    .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 1px; }
+
     .counter-pill {
-      background: rgba(16, 185, 129, 0.15);
+      background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(16, 185, 129, 0.4);
       color: #34d399;
-      padding: 6px 12px;
-      border-radius: 20px;
+      padding: 6px 14px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
+      letter-spacing: 0.2px;
     }
 
-    .scanner-section {
-      position: relative;
+    /* Main Container */
+    .container {
       width: 100%;
       max-width: 480px;
-      margin: 12px auto 0;
-      padding: 0 14px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
     }
+
+    /* Scanner Viewport */
     .video-box {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      max-height: 310px;
+      max-height: 300px;
       background: #000;
       border-radius: 18px;
       overflow: hidden;
-      border: 2px solid var(--border);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
-    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
+    /* Viewfinder Overlay */
     .scan-overlay {
       position: absolute;
       inset: 0;
@@ -72,26 +104,37 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      background: radial-gradient(circle, transparent 42%, rgba(0,0,0,0.55) 75%);
+      background: radial-gradient(circle, transparent 44%, rgba(9, 13, 22, 0.65) 78%);
     }
     .scan-frame {
       width: 195px;
       height: 195px;
-      border: 2px solid rgba(59, 130, 246, 0.85);
-      border-radius: 16px;
       position: relative;
+      border-radius: 16px;
     }
+    .corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: #60a5fa;
+      border-style: solid;
+    }
+    .tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 14px; }
+    .tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 14px; }
+    .bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 14px; }
+    .br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 14px; }
+
     .scan-line {
       position: absolute;
-      left: 6px;
-      right: 6px;
+      left: 10px;
+      right: 10px;
       height: 2px;
-      background: #60a5fa;
-      box-shadow: 0 0 8px #3b82f6;
-      animation: scanMove 2s infinite ease-in-out;
+      background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+      box-shadow: 0 0 10px #3b82f6;
+      animation: scanSweep 2.2s infinite ease-in-out;
     }
-    @keyframes scanMove {
-      0%, 100% { top: 10px; }
+    @keyframes scanSweep {
+      0%, 100% { top: 12px; }
       50% { top: 180px; }
     }
 
@@ -99,7 +142,8 @@
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
       color: #93c5fd;
       padding: 5px 10px;
       border-radius: 8px;
@@ -118,35 +162,48 @@
     }
     .icon-btn {
       background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 7px 12px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .icon-btn.active { background: var(--warning); color: #000; border-color: var(--warning); }
-
-    .status-wrap {
-      width: 100%;
-      max-width: 480px;
-      margin: 12px auto 0;
-      padding: 0 14px;
+    .icon-btn.active {
+      background: var(--warning);
+      color: #000;
+      border-color: var(--warning);
     }
+
+    /* Verification Result Card */
     .status-card {
-      padding: 15px;
+      padding: 16px;
       border-radius: 14px;
       text-align: center;
       border: 1.5px solid var(--border);
       background: var(--surface);
       transition: all 0.2s ease;
     }
-    .status-card.checking { background: rgba(245, 158, 11, 0.15); border-color: var(--warning); color: #fcd34d; }
-    .status-card.valid { background: rgba(16, 185, 129, 0.18); border-color: var(--success); color: #6ee7b7; }
-    .status-card.invalid { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: #fca5a5; }
-    .status-title { font-size: 16px; font-weight: 700; }
-    .status-sub { font-size: 13px; margin-top: 5px; line-height: 1.4; }
+    .status-card.checking {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--warning);
+      color: #fcd34d;
+    }
+    .status-card.valid {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+    .status-card.invalid {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+    .status-title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+    .status-sub { font-size: 13px; margin-top: 5px; line-height: 1.45; opacity: 0.95; }
+
     .retry-btn {
       margin-top: 10px;
       padding: 8px 16px;
@@ -154,32 +211,31 @@
       color: #fff;
       border: none;
       border-radius: 8px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: none;
     }
 
-    .recent-box {
-      width: 100%;
-      max-width: 480px;
-      margin: 12px auto;
-      padding: 0 14px;
-      flex: 1;
-    }
+    /* Recent Gate Activity */
+    .recent-box { flex: 1; display: flex; flex-direction: column; }
     .recent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       margin-bottom: 6px;
     }
     .recent-list {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 12px;
-      max-height: 130px;
+      padding: 6px 12px;
+      max-height: 145px;
       overflow-y: auto;
       font-size: 12.5px;
     }
@@ -187,93 +243,125 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       gap: 8px;
     }
     .recent-item:last-child { border-bottom: none; }
-    .badge-ok { color: #34d399; font-weight: 700; white-space: nowrap; }
-    .badge-no { color: #f87171; font-weight: 700; white-space: nowrap; }
+    .guest-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-no {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
 
+    /* Manual Backup Footer */
     .manual-footer {
       background: var(--surface);
       border-top: 1px solid var(--border);
       padding: 10px 14px;
       display: flex;
       gap: 8px;
-      max-width: 480px;
       width: 100%;
-      margin: auto auto 0;
+      max-width: 480px;
+      margin: 0 auto;
     }
     .manual-footer input {
       flex: 1;
       background: var(--bg);
       border: 1px solid var(--border);
       color: #fff;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       font-size: 14px;
       text-transform: uppercase;
+      outline: none;
     }
+    .manual-footer input:focus { border-color: var(--primary); }
     .manual-footer button {
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 0 18px;
+      padding: 0 20px;
       border-radius: 10px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
+    .manual-footer button:active { background: var(--primary-hover); }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
+  <header class="topbar">
     <div class="brand">
-      <h1>EVENT GATE PASS</h1>
-      <span>Live QR Verification System</span>
+      <div class="brand-dot"></div>
+      <div>
+        <h1>EVENT GATE PASS</h1>
+        <span>Hindustani Music Event • Live Scanner</span>
+      </div>
     </div>
     <div class="counter-pill">Verified: <span id="verified-count">0</span></div>
-  </div>
+  </header>
 
-  <div class="scanner-section">
-    <div class="video-box">
+  <main class="container">
+    <section class="video-box">
       <video id="video" playsinline autoplay muted></video>
       <div class="cam-badge" id="cam-badge">Starting Camera...</div>
       <div class="scan-overlay">
-        <div class="scan-frame"><div class="scan-line"></div></div>
+        <div class="scan-frame">
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+          <div class="scan-line"></div>
+        </div>
       </div>
       <div class="cam-controls">
         <button class="icon-btn" id="torch-btn" onclick="toggleTorch()" style="display:none;">Flash</button>
         <button class="icon-btn" onclick="switchCamera()">Flip</button>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="status-wrap">
-    <div class="status-card ready" id="status-card">
-      <div class="status-title" id="status-title">স্ক্যান করার জন্য প্রস্তুত</div>
-      <div class="status-sub" id="status-sub">অতিথির QR Code ক্যামেরার ফ্রেমে ধরুন</div>
+    <section class="status-card" id="status-card">
+      <div class="status-title" id="status-title">Ready to Scan</div>
+      <div class="status-sub" id="status-sub">Hold guest QR Code inside the frame</div>
       <button class="retry-btn" id="retry-btn" onclick="startCamera()">Start Camera</button>
-    </div>
-  </div>
+    </section>
 
-  <div class="recent-box">
-    <div class="recent-header">Recent Gate Activity</div>
-    <div class="recent-list" id="recent-list">
-      <div style="color: var(--muted); text-align:center; padding: 8px 0;">এখনো কোনো স্ক্যান করা হয়নি</div>
-    </div>
-  </div>
+    <section class="recent-box">
+      <div class="recent-header">
+        <span>Recent Gate Activity</span>
+        <span id="sync-status">Live Sync</span>
+      </div>
+      <div class="recent-list" id="recent-list">
+        <div style="color: var(--muted); text-align:center; padding: 12px 0;">No scans recorded yet</div>
+      </div>
+    </section>
+  </main>
 
-  <div class="manual-footer">
-    <input type="text" id="manual-id" placeholder="Manual ID (HME-XXXXXXXX)">
+  <footer class="manual-footer">
+    <input type="text" id="manual-id" placeholder="Manual ID (HME-XXXXXXXX)" onkeydown="if(event.key==='Enter') verifyManual()">
     <button onclick="verifyManual()">Check</button>
-  </div>
+  </footer>
 
   <canvas id="scan-canvas" style="display:none;"></canvas>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHTUq5uaR9bLH6Z5ltDBKu-I-TkSqV6AWapyVMt89aM3vrcseQQdnDa21qwLzAgD6H/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzx10QDhb5qiByI7qihrHUV-TXANDy7Dh2UdpU6JC2miCV082Bom2UevS8mo_A009EC/exec";
 
     const video = document.getElementById("video");
     const canvas = document.getElementById("scan-canvas");
@@ -287,25 +375,29 @@
     let scanTimer = null;
     let recentLogs = [];
 
-    function feedback(type) {
+    // Audio + Vibration Feedback
+    function triggerFeedback(type) {
       try {
         if (navigator.vibrate) {
-          navigator.vibrate(type === "valid" ? [100] : [200, 100, 200]);
+          navigator.vibrate(type === "valid" ? [90] : (type === "invalid" ? [180, 90, 180] : [40]));
         }
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
         osc.type = type === "invalid" ? "sawtooth" : "sine";
         osc.frequency.setValueAtTime(
-          type === "detect" ? 650 : (type === "valid" ? 960 : 210),
+          type === "detect" ? 660 : (type === "valid" ? 980 : 210),
           audioCtx.currentTime
         );
-        osc.connect(audioCtx.destination);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + (type === "invalid" ? 0.35 : 0.14));
       } catch (e) {}
     }
 
-    function setStatus(state, title, sub, showRetry = false) {
+    function updateStatusCard(state, title, sub, showRetry = false) {
       const card = document.getElementById("status-card");
       card.className = "status-card " + state;
       document.getElementById("status-title").innerText = title;
@@ -313,27 +405,37 @@
       document.getElementById("retry-btn").style.display = showRetry ? "inline-block" : "none";
     }
 
-    function addLog(name, id, isValid, reason) {
-      recentLogs.unshift({ name, id, isValid, reason });
-      if (recentLogs.length > 8) recentLogs.pop();
+    function appendRecentLog(name, id, isValid, reason) {
+      const timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      recentLogs.unshift({ name, id, isValid, reason, timeStr });
+      if (recentLogs.length > 10) recentLogs.pop();
+
       const list = document.getElementById("recent-list");
       list.innerHTML = recentLogs.map(item => `
         <div class="recent-item">
           <div>
-            <strong>${item.name}</strong><br>
-            <span style="color:var(--muted); font-size:11px;">${item.id}</span>
+            <strong>${item.name}</strong>
+            <div class="guest-meta">${item.id} • ${item.timeStr}</div>
           </div>
           <span class="${item.isValid ? 'badge-ok' : 'badge-no'}">${item.reason}</span>
         </div>
       `).join("");
     }
 
-    fetch(`${SCRIPT_URL}?action=stats`)
-      .then(r => r.json())
-      .then(d => { if (d.totalVerified !== undefined) document.getElementById("verified-count").innerText = d.totalVerified; })
-      .catch(() => {});
+    // Fetch Live Verified Count on Load
+    function refreshStats() {
+      fetch(`${SCRIPT_URL}?action=stats`)
+        .then(r => r.json())
+        .then(d => {
+          if (d.totalVerified !== undefined) {
+            document.getElementById("verified-count").innerText = d.totalVerified;
+          }
+        })
+        .catch(() => {});
+    }
 
-    async function initDetector() {
+    // Initialize Native Hardware BarcodeDetector + Async jsQR Fallback
+    async function initQrEngine() {
       if ("BarcodeDetector" in window) {
         try {
           detector = new BarcodeDetector({ formats: ["qr_code"] });
@@ -367,10 +469,10 @@
         startScanLoop();
       } catch (err) {
         document.getElementById("cam-badge").innerText = "Camera Blocked";
-        setStatus(
+        updateStatusCard(
           "invalid",
-          "Camera Access পাওয়া যায়নি",
-          "ব্রাউজারের Address Bar থেকে Camera Permission Allow করুন",
+          "Camera Access Denied",
+          "Allow Camera permission from browser address bar and tap Start Camera",
           true
         );
       }
@@ -380,59 +482,73 @@
       scanTimer = setInterval(async () => {
         if (isProcessing || video.readyState !== video.HAVE_ENOUGH_DATA) return;
 
+        // 1. Hardware-accelerated BarcodeDetector
         if (detector) {
           try {
             const barcodes = await detector.detect(video);
             if (barcodes.length > 0 && barcodes[0].rawValue) {
-              processTicket(barcodes[0].rawValue);
+              verifyTicketCode(barcodes[0].rawValue);
               return;
             }
           } catch (e) {}
         }
 
+        // 2. Fast Downscaled Fallback using jsQR
         if (window.jsQR) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
+          const scale = Math.min(1, 640 / video.videoWidth);
+          canvas.width = Math.floor(video.videoWidth * scale);
+          canvas.height = Math.floor(video.videoHeight * scale);
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const code = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
           if (code && code.data) {
-            processTicket(code.data);
+            verifyTicketCode(code.data);
           }
         }
-      }, 150);
+      }, 140);
     }
 
-    function processTicket(rawCode) {
+    function verifyTicketCode(rawCode) {
       if (isProcessing) return;
       isProcessing = true;
-      feedback("detect");
-      document.getElementById("cam-badge").innerText = "Checking Database...";
-      setStatus("checking", "ডেটাবেস ভেরিফাই হচ্ছে...", `Ticket ID: ${rawCode}`);
+
+      triggerFeedback("detect");
+      document.getElementById("cam-badge").innerText = "Verifying...";
+      document.getElementById("sync-status").innerText = "Checking...";
+      updateStatusCard("checking", "Verifying Ticket...", `Scanning ID: ${rawCode}`);
 
       fetch(`${SCRIPT_URL}?ticket=${encodeURIComponent(rawCode)}`)
         .then(res => res.json())
         .then(data => {
-          // সর্বশেষ স্ক্যানের ডিটেইলস স্ক্রিনে স্থায়ীভাবে দেখানো হবে
-          setStatus(data.valid ? "valid" : "invalid", data.title, data.subtitle);
-          feedback(data.valid ? "valid" : "invalid");
+          updateStatusCard(data.valid ? "valid" : "invalid", data.title, data.subtitle);
+          triggerFeedback(data.valid ? "valid" : "invalid");
 
           if (data.totalVerified !== undefined) {
             document.getElementById("verified-count").innerText = data.totalVerified;
           }
-          addLog(data.guestName || "Guest", data.ticketId || rawCode, data.valid, data.reason || (data.valid ? "VERIFIED" : "BLOCKED"));
-          if (data.valid) document.getElementById("manual-id").value = "";
+          appendRecentLog(
+            data.guestName || "Guest",
+            data.ticketId || rawCode,
+            data.valid,
+            data.reason || (data.valid ? "VERIFIED" : "BLOCKED")
+          );
+
+          if (data.valid) {
+            document.getElementById("manual-id").value = "";
+          }
 
           setTimeout(() => {
             document.getElementById("cam-badge").innerText = "● Ready for Next QR";
+            document.getElementById("sync-status").innerText = "Live Sync";
             isProcessing = false;
-          }, 2000);
+          }, 2200);
         })
         .catch(() => {
-          setStatus("invalid", "Network Error!", "ইন্টারনেট সংযোগ দুর্বল, আবার চেষ্টা করুন");
-          feedback("invalid");
+          updateStatusCard("invalid", "Network Error", "Weak internet connection. Please scan again.");
+          triggerFeedback("invalid");
           setTimeout(() => {
             document.getElementById("cam-badge").innerText = "● Ready for Next QR";
+            document.getElementById("sync-status").innerText = "Retry";
             isProcessing = false;
           }, 2000);
         });
@@ -440,7 +556,7 @@
 
     function verifyManual() {
       const val = document.getElementById("manual-id").value.trim();
-      if (val) processTicket(val);
+      if (val) verifyTicketCode(val);
     }
 
     function switchCamera() {
@@ -458,7 +574,8 @@
       } catch (e) {}
     }
 
-    initDetector();
+    refreshStats();
+    initQrEngine();
     startCamera();
   </script>
 </body>
