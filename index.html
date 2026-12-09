@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Live Gate QR Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1115;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .header {
+      padding: 14px;
+      background: #1a1d24;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      border-bottom: 1px solid #2c313c;
+    }
+    #reader-wrapper {
+      width: 100%;
+      max-width: 450px;
+      margin: auto;
+      padding: 10px;
+    }
+    #reader {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #2c313c;
+    }
+    #status-bar {
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 115px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .scanning { background: #1a1d24; color: #9aa0a6; }
+    .checking { background: #fbbc04; color: #000; }
+    .valid { background: #1e8e3e; color: #fff; }
+    .invalid { background: #d93025; color: #fff; }
+    .sub-text { font-size: 13px; font-weight: 400; margin-top: 5px; }
+    .manual-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: #15181e;
+      border-top: 1px solid #2c313c;
+    }
+    .manual-bar input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #3c4043;
+      background: #20242c;
+      color: #fff;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+    .manual-bar button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #1a73e8;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">LIVE GATE QR SCANNER</div>
+
+  <div id="reader-wrapper">
+    <div id="reader"></div>
+  </div>
+
+  <div>
+    <div id="status-bar" class="scanning">Camera chalu hocche...</div>
+    
+    <div class="manual-bar">
+      <input type="text" id="manual-id" placeholder="Backup ID: HME-XXXXXXXX">
+      <button onclick="manualCheck()">Verify</button>
+    </div>
+  </div>
+
+  <script>
+    // EKHANE APNAR APPS SCRIPT WEB APP URL BOSAN
+    const SCRIPT_URL = https://script.google.com/macros/s/AKfycbyHTUq5uaR9bLH6Z5ltDBKu-I-TkSqV6AWapyVMt89aM3vrcseQQdnDa21qwLzAgD6H/exec;
+
+    let isProcessing = false;
+    let html5QrCode;
+
+    function playBeep(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = type === "error" ? "sawtooth" : "sine";
+        osc.frequency.setValueAtTime(
+          type === "detect" ? 600 : (type === "success" ? 950 : 200),
+          ctx.currentTime
+        );
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (type === "error" ? 0.4 : 0.14));
+      } catch (e) {}
+    }
+
+    function verifyTicket(code) {
+      if (isProcessing) return;
+      if (SCRIPT_URL.includes("PASTE_YOUR")) {
+        alert("index.html file-e apnar Apps Script Web App URL bosan!");
+        return;
+      }
+
+      isProcessing = true;
+      playBeep("detect");
+      try { html5QrCode.pause(true); } catch (e) {}
+
+      const bar = document.getElementById("status-bar");
+      bar.className = "checking";
+      bar.innerHTML = `Verifying...<div class="sub-text">${code}</div>`;
+
+      fetch(`${SCRIPT_URL}?ticket=${encodeURIComponent(code)}`)
+        .then(res => res.json())
+        .then(data => {
+          bar.className = data.valid ? "valid" : "invalid";
+          bar.innerHTML = data.message;
+          playBeep(data.valid ? "success" : "error");
+          if (data.valid) document.getElementById("manual-id").value = "";
+          resetScanner();
+        })
+        .catch(() => {
+          bar.className = "invalid";
+          bar.innerHTML = `Network Error!<div class="sub-text">Internet check kore abar dhorun</div>`;
+          playBeep("error");
+          resetScanner();
+        });
+    }
+
+    function resetScanner() {
+      setTimeout(() => {
+        const bar = document.getElementById("status-bar");
+        bar.className = "scanning";
+        bar.innerText = "QR Code camera-r samne dhorun...";
+        try { html5QrCode.resume(); } catch (e) {}
+        isProcessing = false;
+      }, 2000);
+    }
+
+    function manualCheck() {
+      const val = document.getElementById("manual-id").value.trim();
+      if (val) verifyTicket(val);
+    }
+
+    window.addEventListener("load", () => {
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 20, qrbox: { width: 250, height: 250 } },
+        (decodedText) => verifyTicket(decodedText)
+      ).then(() => {
+        document.getElementById("status-bar").innerText = "QR Code camera-r samne dhorun...";
+      }).catch(() => {
+        const bar = document.getElementById("status-bar");
+        bar.className = "invalid";
+        bar.innerHTML = `Camera Permission Denied<div class="sub-text">Browser address bar theke Camera Allow korun</div>`;
+      });
+    });
+  </script>
+</body>
+</html>
