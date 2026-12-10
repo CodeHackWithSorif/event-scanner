@@ -10,12 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --maroon-deep: #4a0e23;
-      --maroon-main: #5c162e;
-      --gold-accent: #d4af37;
-      --gold-light: #fde047;
-    }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #f8fafc;
@@ -55,357 +49,448 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ROYAL HERITAGE HEADER -->
-  <header class="royal-header text-white shadow-lg">
-    <div class="max-w-4xl mx-auto px-4 py-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div class="inline-flex items-center gap-1.5 bg-amber-400/15 border border-amber-400/50 text-amber-300 text-[10px] font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-full">
-            <span>Entry By Card Only</span>
-          </div>
-          <h1 class="font-heritage text-lg sm:text-2xl font-extrabold text-amber-300 tracking-wide mt-1">
-            KATHGOLA MUSIC FESTIVAL -2027
-          </h1>
-          <p class="text-xs sm:text-sm text-rose-100/90 font-medium">
-            Sripat Singh College &amp; Rani Dhanya Kumari College
-          </p>
-          <p class="text-[11px] text-rose-200/80 mt-0.5">
-            Venue: <strong class="text-white">Kathgola Garden</strong> &bull; <strong class="text-white">9th &amp; 10th January, 2027</strong>
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <a href="https://drive.google.com/file/d/1jFDPiYsSqbKZHnSeGMkUWbEAPAJ41hIZ/view" target="_blank" rel="noopener"
-             class="text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3 py-1.5 rounded-lg transition">
-            Program PDF
-          </a>
-          <a href="https://drive.google.com/file/d/1EUh9ef6ZkAKRPVpNz-b-q371-RGPZpPD/view" target="_blank" rel="noopener"
-             class="text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 px-3 py-1.5 rounded-lg transition">
-            Brochure
-          </a>
-        </div>
-      </div>
-
-      <!-- GLOBAL LIVE ATTENDANCE COUNTER BAR -->
-      <div class="mt-4 bg-black/25 border border-amber-400/30 rounded-xl p-3">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            Live Gate &amp; Capacity Counter
-          </span>
-          <button onclick="fetchLiveStats(true)" id="btnRefreshStats"
-                  class="text-[11px] font-semibold text-rose-100 hover:text-amber-300 underline">
-            Refresh
-          </button>
-        </div>
-        <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="bg-white/10 rounded-lg py-2 px-1">
-            <div id="statIssued" class="text-base sm:text-xl font-extrabold text-white">--</div>
-            <div class="text-[10px] text-rose-200 uppercase font-semibold">Issued</div>
-          </div>
-          <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-lg py-2 px-1">
-            <div id="statEntered" class="text-base sm:text-xl font-extrabold text-emerald-300">--</div>
-            <div class="text-[10px] text-emerald-200 uppercase font-semibold">Entered</div>
-          </div>
-          <div class="bg-white/10 rounded-lg py-2 px-1">
-            <div id="stat9th" class="text-base sm:text-xl font-extrabold text-amber-300">--</div>
-            <div class="text-[10px] text-rose-200 uppercase font-semibold">9th Eve</div>
-          </div>
-          <div class="bg-white/10 rounded-lg py-2 px-1">
-            <div id="stat10th" class="text-base sm:text-xl font-extrabold text-amber-300">--</div>
-            <div class="text-[10px] text-rose-200 uppercase font-semibold">10th Morn</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- NAVIGATION TABS -->
-  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-4xl mx-auto px-3 grid grid-cols-3 gap-1.5 py-2">
-      <button onclick="switchTab('scanner')" id="tab-scanner"
-              class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-[#5c162e] text-white shadow-sm transition">
-        Gate QR Scanner
-      </button>
-      <button onclick="switchTab('lookup')" id="tab-lookup"
-              class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        Find My Pass
-      </button>
-      <button onclick="switchTab('spot')" id="tab-spot"
-              class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        Spot Desk
-      </button>
-    </div>
-  </nav>
-
-  <!-- MAIN CONTENT AREA -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
-
-    <!-- =================================================================== -->
-    <!-- VIEW 1: MULTI-LANE GATE QR SCANNER                                  -->
-    <!-- =================================================================== -->
-    <section id="view-scanner" class="space-y-4">
-
-      <!-- Gate Lane & Session Controls -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Active Gate / Lane
-            </label>
-            <select id="gateLaneSelect" onchange="saveGatePrefs()"
-                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#5c162e]">
-              <option value="Main Gate - Lane 1">Main Gate - Lane 1</option>
-              <option value="Main Gate - Lane 2">Main Gate - Lane 2</option>
-              <option value="Main Gate - Lane 3">Main Gate - Lane 3</option>
-              <option value="VIP & Artist Gate">VIP &amp; Artist Gate</option>
-              <option value="Garden North Gate">Garden North Gate</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Session Verification Mode
-            </label>
-            <select id="sessionModeSelect" onchange="saveGatePrefs()"
-                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#5c162e]">
-              <option value="AUTO">AUTO (Detect Date Automatically)</option>
-              <option value="9TH_EVE">9th Jan Evening (6 PM Onwards)</option>
-              <option value="10TH_MORN">10th Jan Morning (7 AM Onwards)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Verification Result Alert Box -->
-      <div id="scanResultBox" class="hidden rounded-2xl p-5 shadow-md border-2 animate-result">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span id="resBadge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5"></span>
-            <h2 id="resTitle" class="text-xl sm:text-2xl font-extrabold leading-tight"></h2>
-            <p id="resSubtitle" class="text-sm font-semibold mt-1 opacity-90"></p>
-          </div>
-          <button onclick="dismissResult()" class="text-xs font-bold underline opacity-75 hover:opacity-100">
-            Clear
-          </button>
-        </div>
-      </div>
-
-      <!-- Camera Scanner Card -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Camera QR Scanner</h2>
-            <p class="text-xs text-slate-500">Point rear camera at guest's digital pass QR code</p>
-          </div>
-          <div class="flex gap-2">
-            <button id="btnStartCam" onclick="startCameraScanner()"
-                    class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
-              Start Camera
-            </button>
-            <button id="btnStopCam" onclick="stopCameraScanner()"
-                    class="hidden bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
-              Stop
-            </button>
-          </div>
-        </div>
-
-        <div id="qr-reader" class="w-full max-w-md mx-auto"></div>
-        <div id="camStatusText" class="text-center text-xs font-medium text-slate-500 mt-2.5">
-          Tap <strong class="text-emerald-700">Start Camera</strong> to begin scanning passes.
-        </div>
-      </div>
-
-      <!-- Manual Pass ID Verification -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
-          Manual Pass ID Verification (If Screen Is Dim/Damaged)
-        </label>
-        <form onsubmit="handleManualVerify(event)" class="flex gap-2">
-          <input type="text" id="manualPassInput" placeholder="e.g. KMF-D91609-01 or D91609-01"
-                 class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase tracking-wider focus:outline-none focus:border-[#5c162e]" required />
-          <button type="submit" id="btnManualVerify"
-                  class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition">
-            Verify
-          </button>
-        </form>
-      </div>
-
-      <!-- Recent Scans Log on Current Device -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2.5">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-            Recent Scans on This Device
-          </h3>
-          <span id="scanCountBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 scans</span>
-        </div>
-        <div id="recentScansList" class="divide-y divide-slate-100 text-xs">
-          <p class="text-slate-400 py-3 text-center">No passes scanned yet in this session.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- VIEW 2: GUEST SELF-SERVICE PASS LOOKUP                              -->
-    <!-- =================================================================== -->
-    <section id="view-lookup" class="hidden space-y-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-        <span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-          Guest Portal
+  <!-- ===================================================================== -->
+  <!-- FULL-SYSTEM SERVER-VERIFIED SECURITY LOCK SCREEN                      -->
+  <!-- ===================================================================== -->
+  <div id="authLockOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-[#2a0613] via-[#4a0e23] to-[#1e050e] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-[#d4af37] overflow-hidden">
+      <div class="bg-[#5c162e] px-6 py-6 text-center border-b-2 border-[#d4af37]">
+        <span class="inline-block bg-amber-400/20 border border-amber-400/60 text-amber-300 text-[10px] font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full">
+          Authorized Access Only
         </span>
-        <h2 class="text-lg font-extrabold text-slate-900 mt-1">Retrieve Your Digital QR Entry Pass</h2>
-        <p class="text-xs text-slate-600 mt-1">
-          Enter the registered <strong>Email Address</strong> or <strong>10-digit Phone Number</strong> used during registration to view and screenshot your entry pass(es).
+        <h1 class="font-heritage text-xl font-extrabold text-amber-300 mt-2">
+          KATHGOLA MUSIC FESTIVAL -2027
+        </h1>
+        <p class="text-xs text-rose-100/90 mt-1">
+          Sripat Singh College &amp; Rani Dhanya Kumari College
         </p>
-
-        <form onsubmit="handlePassLookup(event)" class="mt-4 flex flex-col sm:flex-row gap-2.5">
-          <input type="text" id="lookupQueryInput" placeholder="Enter registered email or phone number..."
-                 class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-[#5c162e]" required />
-          <button type="submit" id="btnLookup"
-                  class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-6 py-3 rounded-xl shadow-sm transition">
-            Find Passes
-          </button>
-        </form>
       </div>
 
-      <div id="lookupResultsContainer" class="space-y-3"></div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- VIEW 3: WALK-IN SPOT REGISTRATION DESK                              -->
-    <!-- =================================================================== -->
-    <section id="view-spot" class="hidden space-y-4">
-
-      <!-- Volunteer Desk Unlock Gate -->
-      <div id="spotLockCard" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm text-center max-w-md mx-auto">
-        <div class="w-12 h-12 rounded-2xl bg-[#5c162e]/10 text-[#5c162e] flex items-center justify-center mx-auto font-extrabold text-lg">
-          PIN
-        </div>
-        <h2 class="text-lg font-extrabold text-slate-900 mt-3">Spot Registration Desk</h2>
-        <p class="text-xs text-slate-500 mt-1">
-          Authorized gate desk volunteers only. Enter Desk PIN (<strong>2027</strong>) to issue instant walk-in QR passes.
-        </p>
-        <form onsubmit="unlockSpotDesk(event)" class="mt-4 flex gap-2">
-          <input type="password" id="spotPinInput" inputmode="numeric" placeholder="Enter PIN"
-                 class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-sm font-extrabold tracking-widest focus:outline-none focus:border-[#5c162e]" required />
-          <button type="submit"
-                  class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-5 py-2.5 rounded-xl">
-            Unlock
-          </button>
-        </form>
-      </div>
-
-      <!-- Unlocked Spot Issuance Form -->
-      <div id="spotFormCard" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Issue Walk-In Spot Pass</h2>
-            <p class="text-xs text-slate-500">Generates instant unique QR passes &amp; logs in Master Database</p>
+      <div class="p-6">
+        <div class="text-center mb-5">
+          <div class="w-12 h-12 rounded-2xl bg-[#5c162e]/10 text-[#5c162e] flex items-center justify-center mx-auto">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
           </div>
-          <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Desk Active</span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-2.5">Gate &amp; Admin Portal Locked</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Enter the official event security password to unlock the QR Scanner, Pass Registry, and Spot Desk.
+          </p>
         </div>
 
-        <form onsubmit="handleSpotIssuance(event)" class="space-y-3.5">
+        <form onsubmit="handleSystemUnlock(event)" class="space-y-3.5">
+          <div>
+            <input type="password" id="systemPasswordInput" placeholder="Enter Security Password" autocomplete="current-password"
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-center text-sm font-bold tracking-wider focus:outline-none focus:border-[#5c162e]" required />
+          </div>
+
+          <div id="authErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center bg-rose-50 border border-rose-200 rounded-xl py-2 px-3"></div>
+
+          <button type="submit" id="btnUnlockSystem"
+                  class="w-full bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-extrabold py-3 rounded-xl shadow-md transition">
+            Verify &amp; Unlock Portal
+          </button>
+        </form>
+
+        <p class="text-[11px] text-center text-slate-400 mt-5">
+          Designed &amp; Developed by <strong class="text-slate-600">Code Hack with Sorif</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PROTECTED PORTAL CONTENT (HIDDEN UNTIL AUTHENTICATED)                 -->
+  <!-- ===================================================================== -->
+  <div id="protectedPortal" class="hidden min-h-screen flex flex-col">
+
+    <!-- ROYAL HERITAGE HEADER -->
+    <header class="royal-header text-white shadow-lg">
+      <div class="max-w-4xl mx-auto px-4 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-amber-400/15 border border-amber-400/50 text-amber-300 text-[10px] font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-full">
+              <span>Entry By Card Only</span>
+            </div>
+            <h1 class="font-heritage text-lg sm:text-2xl font-extrabold text-amber-300 tracking-wide mt-1">
+              KATHGOLA MUSIC FESTIVAL -2027
+            </h1>
+            <p class="text-xs sm:text-sm text-rose-100/90 font-medium">
+              Sripat Singh College &amp; Rani Dhanya Kumari College
+            </p>
+            <p class="text-[11px] text-rose-200/80 mt-0.5">
+              Venue: <strong class="text-white">Kathgola Garden</strong> &bull; <strong class="text-white">9th &amp; 10th January, 2027</strong>
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a href="https://drive.google.com/file/d/1jFDPiYsSqbKZHnSeGMkUWbEAPAJ41hIZ/view" target="_blank" rel="noopener"
+               class="text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3 py-1.5 rounded-lg transition">
+              Program
+            </a>
+            <a href="https://drive.google.com/file/d/1EUh9ef6ZkAKRPVpNz-b-q371-RGPZpPD/view" target="_blank" rel="noopener"
+               class="text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 px-3 py-1.5 rounded-lg transition">
+              Brochure
+            </a>
+            <button onclick="lockPortal()" title="Lock Portal"
+                    class="text-xs font-bold bg-rose-950/80 hover:bg-rose-900 border border-rose-400/40 text-rose-200 px-3 py-1.5 rounded-lg transition">
+              Lock
+            </button>
+          </div>
+        </div>
+
+        <!-- GLOBAL LIVE ATTENDANCE COUNTER BAR -->
+        <div class="mt-4 bg-black/25 border border-amber-400/30 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              Live Gate &amp; Capacity Counter
+            </span>
+            <button onclick="fetchLiveStats(true)" id="btnRefreshStats"
+                    class="text-[11px] font-semibold text-rose-100 hover:text-amber-300 underline">
+              Refresh
+            </button>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="bg-white/10 rounded-lg py-2 px-1">
+              <div id="statIssued" class="text-base sm:text-xl font-extrabold text-white">--</div>
+              <div class="text-[10px] text-rose-200 uppercase font-semibold">Issued</div>
+            </div>
+            <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-lg py-2 px-1">
+              <div id="statEntered" class="text-base sm:text-xl font-extrabold text-emerald-300">--</div>
+              <div class="text-[10px] text-emerald-200 uppercase font-semibold">Entered</div>
+            </div>
+            <div class="bg-white/10 rounded-lg py-2 px-1">
+              <div id="stat9th" class="text-base sm:text-xl font-extrabold text-amber-300">--</div>
+              <div class="text-[10px] text-rose-200 uppercase font-semibold">9th Eve</div>
+            </div>
+            <div class="bg-white/10 rounded-lg py-2 px-1">
+              <div id="stat10th" class="text-base sm:text-xl font-extrabold text-amber-300">--</div>
+              <div class="text-[10px] text-rose-200 uppercase font-semibold">10th Morn</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-4xl mx-auto px-3 grid grid-cols-3 gap-1.5 py-2">
+        <button onclick="switchTab('scanner')" id="tab-scanner"
+                class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-[#5c162e] text-white shadow-sm transition">
+          Gate QR Scanner
+        </button>
+        <button onclick="switchTab('lookup')" id="tab-lookup"
+                class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Find Pass
+        </button>
+        <button onclick="switchTab('spot')" id="tab-spot"
+                class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Spot Desk
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
+
+      <!-- =================================================================== -->
+      <!-- VIEW 1: MULTI-LANE GATE QR SCANNER                                  -->
+      <!-- =================================================================== -->
+      <section id="view-scanner" class="space-y-4">
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Primary Guest Full Name *</label>
-              <input type="text" id="spotName" required placeholder="e.g. Debashis Mukherjee"
-                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
-              <input type="tel" id="spotPhone" required placeholder="e.g. +91 98300XXXXX"
-                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Email (Optional)</label>
-              <input type="email" id="spotEmail" placeholder="guest@email.com"
-                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Permitted Session *</label>
-              <select id="spotSession"
-                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
-                <option value="BOTH">Both Sessions (9th &amp; 10th)</option>
-                <option value="9TH_EVE">9th Jan Evening Only</option>
-                <option value="10TH_MORN">10th Jan Morning Only</option>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Active Gate / Lane
+              </label>
+              <select id="gateLaneSelect" onchange="saveGatePrefs()"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#5c162e]">
+                <option value="Main Gate - Lane 1">Main Gate - Lane 1</option>
+                <option value="Main Gate - Lane 2">Main Gate - Lane 2</option>
+                <option value="Main Gate - Lane 3">Main Gate - Lane 3</option>
+                <option value="VIP & Artist Gate">VIP &amp; Artist Gate</option>
+                <option value="Garden North Gate">Garden North Gate</option>
               </select>
             </div>
+
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Total Guests (1–5) *</label>
-              <select id="spotGuests" onchange="toggleSpotExtraNames()"
-                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
-                <option value="1">1 Guest (Alone)</option>
-                <option value="2">2 Guests</option>
-                <option value="3">3 Guests</option>
-                <option value="4">4 Guests</option>
-                <option value="5">5 Guests</option>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Session Verification Mode
+              </label>
+              <select id="sessionModeSelect" onchange="saveGatePrefs()"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#5c162e]">
+                <option value="AUTO">AUTO (Detect Date Automatically)</option>
+                <option value="9TH_EVE">9th Jan Evening (6 PM Onwards)</option>
+                <option value="10TH_MORN">10th Jan Morning (7 AM Onwards)</option>
               </select>
             </div>
           </div>
+        </div>
 
-          <div id="spotExtraNamesBox" class="hidden">
-            <label class="block text-xs font-bold text-slate-700 mb-1">
-              Accompanying Guests' Names (Comma-separated for Guests 2–5)
-            </label>
-            <input type="text" id="spotExtraNames" placeholder="e.g. Rina Mukherjee, Aarav Mukherjee"
-                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+        <!-- Verification Result Alert Box -->
+        <div id="scanResultBox" class="hidden rounded-2xl p-5 shadow-md border-2 animate-result">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="resBadge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5"></span>
+              <h2 id="resTitle" class="text-xl sm:text-2xl font-extrabold leading-tight"></h2>
+              <p id="resSubtitle" class="text-sm font-semibold mt-1 opacity-90"></p>
+            </div>
+            <button onclick="dismissResult()" class="text-xs font-bold underline opacity-75 hover:opacity-100">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Camera Scanner Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Camera QR Scanner</h2>
+              <p class="text-xs text-slate-500">Point rear camera at guest's digital pass QR code</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btnStartCam" onclick="startCameraScanner()"
+                      class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+                Start Camera
+              </button>
+              <button id="btnStopCam" onclick="stopCameraScanner()"
+                      class="hidden bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+                Stop
+              </button>
+            </div>
           </div>
 
-          <button type="submit" id="btnSpotIssue"
-                  class="w-full bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-extrabold py-3 rounded-xl shadow-md transition">
-            Generate Instant Spot QR Pass(es)
-          </button>
-        </form>
-      </div>
+          <div id="qr-reader" class="w-full max-w-md mx-auto"></div>
+          <div id="camStatusText" class="text-center text-xs font-medium text-slate-500 mt-2.5">
+            Tap <strong class="text-emerald-700">Start Camera</strong> to begin scanning passes.
+          </div>
+        </div>
 
-      <div id="spotIssuedResults" class="space-y-3"></div>
-    </section>
+        <!-- Manual Pass ID Verification -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
+            Manual Pass ID Verification (If Screen Is Dim/Damaged)
+          </label>
+          <form onsubmit="handleManualVerify(event)" class="flex gap-2">
+            <input type="text" id="manualPassInput" placeholder="e.g. KMF-D91609-01 or D91609-01"
+                   class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase tracking-wider focus:outline-none focus:border-[#5c162e]" required />
+            <button type="submit" id="btnManualVerify"
+                    class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition">
+              Verify
+            </button>
+          </form>
+        </div>
 
-  </main>
+        <!-- Recent Scans Log -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Recent Scans on This Device
+            </h3>
+            <span id="scanCountBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 scans</span>
+          </div>
+          <div id="recentScansList" class="divide-y divide-slate-100 text-xs">
+            <p class="text-slate-400 py-3 text-center">No passes scanned yet in this session.</p>
+          </div>
+        </div>
+      </section>
 
-  <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
-    <p class="font-semibold text-slate-700">Supported by: Doogar Family Foundation &amp; Kathgola Garden Estate</p>
-    <p class="mt-1 text-[11px] text-slate-500">Designed &amp; Developed by <strong class="text-[#5c162e]">Code Hack with Sorif</strong></p>
-  </footer>
+      <!-- =================================================================== -->
+      <!-- VIEW 2: PASS REGISTRY LOOKUP                                        -->
+      <!-- =================================================================== -->
+      <section id="view-lookup" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+            Helpdesk Lookup
+          </span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1">Retrieve Digital QR Entry Pass</h2>
+          <p class="text-xs text-slate-600 mt-1">
+            Enter registered <strong>Email Address</strong> or <strong>10-digit Phone Number</strong> to retrieve and display guest pass(es).
+          </p>
+
+          <form onsubmit="handlePassLookup(event)" class="mt-4 flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="lookupQueryInput" placeholder="Enter registered email or phone number..."
+                   class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-[#5c162e]" required />
+            <button type="submit" id="btnLookup"
+                    class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-6 py-3 rounded-xl shadow-sm transition">
+              Find Passes
+            </button>
+          </form>
+        </div>
+
+        <div id="lookupResultsContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 3: WALK-IN SPOT REGISTRATION DESK                              -->
+      <!-- =================================================================== -->
+      <section id="view-spot" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Walk-In Spot Registration Desk</h2>
+              <p class="text-xs text-slate-500">Logs to <strong>Spot_Registrations</strong> &amp; <strong>Issued_Passes</strong> with Email Status</p>
+            </div>
+            <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Authorized</span>
+          </div>
+
+          <form onsubmit="handleSpotIssuance(event)" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Primary Guest Full Name *</label>
+                <input type="text" id="spotName" required placeholder="e.g. Debashis Mukherjee"
+                       class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+                <input type="tel" id="spotPhone" required placeholder="e.g. +91 98300XXXXX"
+                       class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Email (Sends QR Pass)</label>
+                <input type="email" id="spotEmail" placeholder="guest@email.com"
+                       class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Permitted Session *</label>
+                <select id="spotSession"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
+                  <option value="BOTH">Both Sessions (9th &amp; 10th)</option>
+                  <option value="9TH_EVE">9th Jan Evening Only</option>
+                  <option value="10TH_MORN">10th Jan Morning Only</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Total Guests (1–5) *</label>
+                <select id="spotGuests" onchange="toggleSpotExtraNames()"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
+                  <option value="1">1 Guest (Alone)</option>
+                  <option value="2">2 Guests</option>
+                  <option value="3">3 Guests</option>
+                  <option value="4">4 Guests</option>
+                  <option value="5">5 Guests</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="spotExtraNamesBox" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">
+                Accompanying Guests' Names (Comma-separated for Guests 2–5)
+              </label>
+              <input type="text" id="spotExtraNames" placeholder="e.g. Rina Mukherjee, Aarav Mukherjee"
+                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+            </div>
+
+            <button type="submit" id="btnSpotIssue"
+                    class="w-full bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-extrabold py-3 rounded-xl shadow-md transition">
+              Generate Instant Spot QR Pass(es)
+            </button>
+          </form>
+        </div>
+
+        <div id="spotIssuedResults" class="space-y-3"></div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+      <p class="font-semibold text-slate-700">Supported by: Doogar Family Foundation &amp; Kathgola Garden Estate</p>
+      <p class="mt-1 text-[11px] text-slate-500">Designed &amp; Developed by <strong class="text-[#5c162e]">Code Hack with Sorif</strong></p>
+    </footer>
+  </div>
 
   <!-- APPLICATION LOGIC -->
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwUwQz7oDod3WHK1RGwqHZ9aRE8E-Sm1lKxrTu5koLfvRm55LrGwKPw1LKvHrqBpeJyYg/exec";
 
+    let staffAuthToken = "";
     let html5QrCode = null;
     let isScanning = false;
     let isVerifying = false;
     let lastScannedCode = "";
     let lastScannedTime = 0;
+    let statsTimer = null;
     const recentScans = [];
 
-    // Initialize Preferences & Stats on Load
+    // Restore session if already authenticated in current browser tab
     window.addEventListener("DOMContentLoaded", () => {
       const savedLane = localStorage.getItem("kmf_gate_lane");
       const savedSession = localStorage.getItem("kmf_session_mode");
       if (savedLane) document.getElementById("gateLaneSelect").value = savedLane;
       if (savedSession) document.getElementById("sessionModeSelect").value = savedSession;
 
-      if (sessionStorage.getItem("kmf_spot_unlocked") === "true") {
-        document.getElementById("spotLockCard").classList.add("hidden");
-        document.getElementById("spotFormCard").classList.remove("hidden");
+      const savedAuth = sessionStorage.getItem("kmf_staff_auth");
+      if (savedAuth) {
+        staffAuthToken = savedAuth;
+        revealPortal();
       }
-
-      fetchLiveStats(false);
-      setInterval(() => fetchLiveStats(false), 20000);
     });
+
+    // Server-Side Password Authentication
+    async function handleSystemUnlock(e) {
+      e.preventDefault();
+      const pwdInput = document.getElementById("systemPasswordInput");
+      const errBox = document.getElementById("authErrorMsg");
+      const btn = document.getElementById("btnUnlockSystem");
+      const password = pwdInput.value.trim();
+
+      if (!password) return;
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Verifying Security Password...";
+
+      try {
+        const params = new URLSearchParams({ action: "login", password });
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await res.json();
+
+        if (data.authenticated) {
+          staffAuthToken = password;
+          sessionStorage.setItem("kmf_staff_auth", password);
+          pwdInput.value = "";
+          revealPortal();
+        } else {
+          errBox.textContent = "Access Denied: Incorrect Security Password.";
+          errBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        errBox.textContent = "Network error while verifying password. Check internet connection.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Unlock Portal";
+      }
+    }
+
+    function revealPortal() {
+      document.getElementById("authLockOverlay").classList.add("hidden");
+      document.getElementById("protectedPortal").classList.remove("hidden");
+      fetchLiveStats(false);
+      if (statsTimer) clearInterval(statsTimer);
+      statsTimer = setInterval(() => fetchLiveStats(false), 20000);
+    }
+
+    async function lockPortal() {
+      await stopCameraScanner();
+      staffAuthToken = "";
+      sessionStorage.removeItem("kmf_staff_auth");
+      if (statsTimer) clearInterval(statsTimer);
+      document.getElementById("protectedPortal").classList.add("hidden");
+      document.getElementById("authLockOverlay").classList.remove("hidden");
+    }
 
     function saveGatePrefs() {
       localStorage.setItem("kmf_gate_lane", document.getElementById("gateLaneSelect").value);
       localStorage.setItem("kmf_session_mode", document.getElementById("sessionModeSelect").value);
     }
 
-    // Tab Navigation
     function switchTab(tabName) {
       ["scanner", "lookup", "spot"].forEach(name => {
         const view = document.getElementById("view-" + name);
@@ -420,13 +505,18 @@
       });
     }
 
-    // Fetch Global Live Counter
     async function fetchLiveStats(manual) {
+      if (!staffAuthToken) return;
       const btn = document.getElementById("btnRefreshStats");
       if (manual) btn.textContent = "Updating...";
       try {
-        const res = await fetch(`${API_URL}?action=stats`);
+        const params = new URLSearchParams({ action: "stats", auth: staffAuthToken });
+        const res = await fetch(`${API_URL}?${params.toString()}`);
         const data = await res.json();
+        if (data.unauthorized) {
+          lockPortal();
+          return;
+        }
         updateStatsUI(data);
       } catch (err) {
         console.error("Stats fetch error:", err);
@@ -443,7 +533,6 @@
       document.getElementById("stat10th").textContent = stats.morn10Entered ?? "--";
     }
 
-    // Audio & Vibration Feedback
     function playBeep(isValid) {
       try {
         if (navigator.vibrate) {
@@ -472,7 +561,6 @@
       } catch (e) {}
     }
 
-    // Camera QR Scanner Controls
     async function startCameraScanner() {
       if (isScanning) return;
       const statusText = document.getElementById("camStatusText");
@@ -491,7 +579,7 @@
         document.getElementById("btnStopCam").classList.remove("hidden");
         statusText.innerHTML = '<span class="text-emerald-700 font-bold">Camera Live — Ready to Scan</span>';
       } catch (err) {
-        statusText.innerHTML = '<span class="text-rose-600 font-bold">Camera access denied or unavailable. Please allow camera permission or use Manual Verification below.</span>';
+        statusText.innerHTML = '<span class="text-rose-600 font-bold">Camera access denied or unavailable. Use Manual Verification below.</span>';
       }
     }
 
@@ -511,7 +599,6 @@
       const cleanCode = (decodedText || "").trim().toUpperCase();
       const now = Date.now();
       if (!cleanCode || isVerifying) return;
-      // 3.5-second duplicate cooldown for same pass
       if (cleanCode === lastScannedCode && (now - lastScannedTime) < 3500) return;
 
       lastScannedCode = cleanCode;
@@ -545,12 +632,18 @@
 
       try {
         const params = new URLSearchParams({
+          auth: staffAuthToken,
           ticket: code,
           session: session,
           lane: lane
         });
         const res = await fetch(`${API_URL}?${params.toString()}`);
         const data = await res.json();
+
+        if (data.unauthorized) {
+          lockPortal();
+          return;
+        }
 
         playBeep(Boolean(data.valid));
         showResultBanner({
@@ -637,7 +730,6 @@
       `).join("");
     }
 
-    // Guest Self-Service Pass Lookup
     async function handlePassLookup(e) {
       e.preventDefault();
       const query = document.getElementById("lookupQueryInput").value.trim();
@@ -650,9 +742,14 @@
       container.innerHTML = '<div class="text-center text-xs font-semibold text-slate-500 py-6">Searching festival registry...</div>';
 
       try {
-        const params = new URLSearchParams({ action: "lookup", query });
+        const params = new URLSearchParams({ action: "lookup", auth: staffAuthToken, query });
         const res = await fetch(`${API_URL}?${params.toString()}`);
         const data = await res.json();
+
+        if (data.unauthorized) {
+          lockPortal();
+          return;
+        }
 
         if (!data.found || !data.passes || data.passes.length === 0) {
           container.innerHTML = `
@@ -725,19 +822,6 @@
       `;
     }
 
-    // Spot Desk Controls
-    function unlockSpotDesk(e) {
-      e.preventDefault();
-      const pin = document.getElementById("spotPinInput").value.trim();
-      if (pin === "2027") {
-        sessionStorage.setItem("kmf_spot_unlocked", "true");
-        document.getElementById("spotLockCard").classList.add("hidden");
-        document.getElementById("spotFormCard").classList.remove("hidden");
-      } else {
-        alert("Incorrect Desk PIN!");
-      }
-    }
-
     function toggleSpotExtraNames() {
       const count = parseInt(document.getElementById("spotGuests").value, 10);
       const box = document.getElementById("spotExtraNamesBox");
@@ -751,12 +835,14 @@
       const out = document.getElementById("spotIssuedResults");
 
       btn.disabled = true;
-      btn.textContent = "Generating Passes...";
+      btn.textContent = "Generating Passes & Logging to Sheet...";
       out.innerHTML = "";
 
       try {
         const params = new URLSearchParams({
           action: "spot",
+          auth: staffAuthToken,
+          lane: document.getElementById("gateLaneSelect").value,
           name: document.getElementById("spotName").value.trim(),
           phone: document.getElementById("spotPhone").value.trim(),
           email: document.getElementById("spotEmail").value.trim(),
@@ -768,10 +854,25 @@
         const res = await fetch(`${API_URL}?${params.toString()}`);
         const data = await res.json();
 
+        if (data.unauthorized) {
+          lockPortal();
+          return;
+        }
+
         if (data.success && data.passes) {
+          const emailBadgeColor = data.emailStatus === "SENT"
+            ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+            : (data.emailStatus === "NO EMAIL ENTERED"
+                ? "bg-amber-100 text-amber-800 border-amber-300"
+                : "bg-rose-100 text-rose-800 border-rose-300");
+
           out.innerHTML = `
-            <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl p-3 text-xs font-bold text-center">
-              Walk-In Booking Confirmed (${escapeHtml(data.bookingId)}) — Show QR code(s) below to guest:
+            <div class="bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl p-4 text-xs text-center space-y-1.5">
+              <div class="font-extrabold text-sm">Walk-In Booking Saved (${escapeHtml(data.bookingId)})</div>
+              <div class="text-slate-700">Logged to <strong>Spot_Registrations</strong> &amp; <strong>Issued_Passes</strong></div>
+              <div>
+                Email Status: <span class="inline-block font-extrabold px-2.5 py-0.5 rounded-full border ${emailBadgeColor}">${escapeHtml(data.emailStatus)}</span>
+              </div>
             </div>
           ` + data.passes.map((p, idx) => renderPassCard(p, idx, data.passes.length)).join("");
 
@@ -779,7 +880,7 @@
           toggleSpotExtraNames();
           fetchLiveStats(false);
         } else {
-          alert("Could not issue spot pass. Please retry.");
+          alert(data.message || "Could not issue spot pass. Please retry.");
         }
       } catch (err) {
         alert("Network error while issuing spot pass.");
