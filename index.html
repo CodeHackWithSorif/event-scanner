@@ -1,582 +1,801 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Gate Verification System • Hindustani Music Event</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kathgola Music Festival -2027 | Official Gate & Pass Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-elevated: #1a2333;
-      --border: #263248;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --maroon-deep: #4a0e23;
+      --maroon-main: #5c162e;
+      --gold-accent: #d4af37;
+      --gold-light: #fde047;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-
-    /* Top Header */
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+    .font-heritage {
+      font-family: 'Cinzel', serif;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
+    .royal-header {
+      background: linear-gradient(135deg, #3b091b 0%, #5c162e 55%, #4a0e23 100%);
+      border-bottom: 4px solid #d4af37;
     }
-    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
-    .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 1px; }
-
-    .counter-pill {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #34d399;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-
-    /* Main Container */
-    .container {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      flex: 1;
-    }
-
-    /* Scanner Viewport */
-    .video-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 300px;
-      background: #000;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1.5px solid var(--border);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* Viewfinder Overlay */
-    .scan-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      background: radial-gradient(circle, transparent 44%, rgba(9, 13, 22, 0.65) 78%);
-    }
-    .scan-frame {
-      width: 195px;
-      height: 195px;
-      position: relative;
-      border-radius: 16px;
-    }
-    .corner {
-      position: absolute;
-      width: 26px;
-      height: 26px;
-      border-color: #60a5fa;
-      border-style: solid;
-    }
-    .tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 14px; }
-    .tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 14px; }
-    .bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 14px; }
-    .br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 14px; }
-
-    .scan-line {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, #60a5fa, transparent);
-      box-shadow: 0 0 10px #3b82f6;
-      animation: scanSweep 2.2s infinite ease-in-out;
-    }
-    @keyframes scanSweep {
-      0%, 100% { top: 12px; }
-      50% { top: 180px; }
-    }
-
-    .cam-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(6px);
-      color: #93c5fd;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-    }
-
-    .cam-controls {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      display: flex;
-      gap: 8px;
-      z-index: 10;
-    }
-    .icon-btn {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(6px);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .icon-btn.active {
-      background: var(--warning);
-      color: #000;
-      border-color: var(--warning);
-    }
-
-    /* Verification Result Card */
-    .status-card {
-      padding: 16px;
+    #qr-reader {
+      border: none !important;
       border-radius: 14px;
-      text-align: center;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      transition: all 0.2s ease;
+      overflow: hidden;
+      background: #0f172a;
     }
-    .status-card.checking {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: var(--warning);
-      color: #fcd34d;
+    #qr-reader video {
+      border-radius: 14px;
+      object-fit: cover !important;
     }
-    .status-card.valid {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: var(--success);
-      color: #6ee7b7;
+    #qr-reader__dashboard_section_csr span,
+    #qr-reader__dashboard_section_swaplink {
+      display: none !important;
     }
-    .status-card.invalid {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: var(--danger);
-      color: #fca5a5;
+    @keyframes pulseSuccess {
+      0% { transform: scale(0.97); }
+      50% { transform: scale(1.01); }
+      100% { transform: scale(1); }
     }
-    .status-title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
-    .status-sub { font-size: 13px; margin-top: 5px; line-height: 1.45; opacity: 0.95; }
-
-    .retry-btn {
-      margin-top: 10px;
-      padding: 8px 16px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: none;
+    .animate-result {
+      animation: pulseSuccess 0.28s ease-out;
     }
-
-    /* Recent Gate Activity */
-    .recent-box { flex: 1; display: flex; flex-direction: column; }
-    .recent-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 6px;
-    }
-    .recent-list {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px 12px;
-      max-height: 145px;
-      overflow-y: auto;
-      font-size: 12.5px;
-    }
-    .recent-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      gap: 8px;
-    }
-    .recent-item:last-child { border-bottom: none; }
-    .guest-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .badge-ok {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .badge-no {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    /* Manual Backup Footer */
-    .manual-footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex;
-      gap: 8px;
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-    .manual-footer input {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      text-transform: uppercase;
-      outline: none;
-    }
-    .manual-footer input:focus { border-color: var(--primary); }
-    .manual-footer button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 0 20px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .manual-footer button:active { background: var(--primary-hover); }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <div>
-        <h1>EVENT GATE PASS</h1>
-        <span>Hindustani Music Event • Live Scanner</span>
-      </div>
-    </div>
-    <div class="counter-pill">Verified: <span id="verified-count">0</span></div>
-  </header>
+  <!-- ROYAL HERITAGE HEADER -->
+  <header class="royal-header text-white shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="inline-flex items-center gap-1.5 bg-amber-400/15 border border-amber-400/50 text-amber-300 text-[10px] font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-full">
+            <span>Entry By Card Only</span>
+          </div>
+          <h1 class="font-heritage text-lg sm:text-2xl font-extrabold text-amber-300 tracking-wide mt-1">
+            KATHGOLA MUSIC FESTIVAL -2027
+          </h1>
+          <p class="text-xs sm:text-sm text-rose-100/90 font-medium">
+            Sripat Singh College &amp; Rani Dhanya Kumari College
+          </p>
+          <p class="text-[11px] text-rose-200/80 mt-0.5">
+            Venue: <strong class="text-white">Kathgola Garden</strong> &bull; <strong class="text-white">9th &amp; 10th January, 2027</strong>
+          </p>
+        </div>
 
-  <main class="container">
-    <section class="video-box">
-      <video id="video" playsinline autoplay muted></video>
-      <div class="cam-badge" id="cam-badge">Starting Camera...</div>
-      <div class="scan-overlay">
-        <div class="scan-frame">
-          <div class="corner tl"></div>
-          <div class="corner tr"></div>
-          <div class="corner bl"></div>
-          <div class="corner br"></div>
-          <div class="scan-line"></div>
+        <div class="flex items-center gap-2">
+          <a href="https://drive.google.com/file/d/1jFDPiYsSqbKZHnSeGMkUWbEAPAJ41hIZ/view" target="_blank" rel="noopener"
+             class="text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3 py-1.5 rounded-lg transition">
+            Program PDF
+          </a>
+          <a href="https://drive.google.com/file/d/1EUh9ef6ZkAKRPVpNz-b-q371-RGPZpPD/view" target="_blank" rel="noopener"
+             class="text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 px-3 py-1.5 rounded-lg transition">
+            Brochure
+          </a>
         </div>
       </div>
-      <div class="cam-controls">
-        <button class="icon-btn" id="torch-btn" onclick="toggleTorch()" style="display:none;">Flash</button>
-        <button class="icon-btn" onclick="switchCamera()">Flip</button>
+
+      <!-- GLOBAL LIVE ATTENDANCE COUNTER BAR -->
+      <div class="mt-4 bg-black/25 border border-amber-400/30 rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            Live Gate &amp; Capacity Counter
+          </span>
+          <button onclick="fetchLiveStats(true)" id="btnRefreshStats"
+                  class="text-[11px] font-semibold text-rose-100 hover:text-amber-300 underline">
+            Refresh
+          </button>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-white/10 rounded-lg py-2 px-1">
+            <div id="statIssued" class="text-base sm:text-xl font-extrabold text-white">--</div>
+            <div class="text-[10px] text-rose-200 uppercase font-semibold">Issued</div>
+          </div>
+          <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-lg py-2 px-1">
+            <div id="statEntered" class="text-base sm:text-xl font-extrabold text-emerald-300">--</div>
+            <div class="text-[10px] text-emerald-200 uppercase font-semibold">Entered</div>
+          </div>
+          <div class="bg-white/10 rounded-lg py-2 px-1">
+            <div id="stat9th" class="text-base sm:text-xl font-extrabold text-amber-300">--</div>
+            <div class="text-[10px] text-rose-200 uppercase font-semibold">9th Eve</div>
+          </div>
+          <div class="bg-white/10 rounded-lg py-2 px-1">
+            <div id="stat10th" class="text-base sm:text-xl font-extrabold text-amber-300">--</div>
+            <div class="text-[10px] text-rose-200 uppercase font-semibold">10th Morn</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 grid grid-cols-3 gap-1.5 py-2">
+      <button onclick="switchTab('scanner')" id="tab-scanner"
+              class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-[#5c162e] text-white shadow-sm transition">
+        Gate QR Scanner
+      </button>
+      <button onclick="switchTab('lookup')" id="tab-lookup"
+              class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        Find My Pass
+      </button>
+      <button onclick="switchTab('spot')" id="tab-spot"
+              class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        Spot Desk
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: MULTI-LANE GATE QR SCANNER                                  -->
+    <!-- =================================================================== -->
+    <section id="view-scanner" class="space-y-4">
+
+      <!-- Gate Lane & Session Controls -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Active Gate / Lane
+            </label>
+            <select id="gateLaneSelect" onchange="saveGatePrefs()"
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#5c162e]">
+              <option value="Main Gate - Lane 1">Main Gate - Lane 1</option>
+              <option value="Main Gate - Lane 2">Main Gate - Lane 2</option>
+              <option value="Main Gate - Lane 3">Main Gate - Lane 3</option>
+              <option value="VIP & Artist Gate">VIP &amp; Artist Gate</option>
+              <option value="Garden North Gate">Garden North Gate</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Session Verification Mode
+            </label>
+            <select id="sessionModeSelect" onchange="saveGatePrefs()"
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#5c162e]">
+              <option value="AUTO">AUTO (Detect Date Automatically)</option>
+              <option value="9TH_EVE">9th Jan Evening (6 PM Onwards)</option>
+              <option value="10TH_MORN">10th Jan Morning (7 AM Onwards)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verification Result Alert Box -->
+      <div id="scanResultBox" class="hidden rounded-2xl p-5 shadow-md border-2 animate-result">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="resBadge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5"></span>
+            <h2 id="resTitle" class="text-xl sm:text-2xl font-extrabold leading-tight"></h2>
+            <p id="resSubtitle" class="text-sm font-semibold mt-1 opacity-90"></p>
+          </div>
+          <button onclick="dismissResult()" class="text-xs font-bold underline opacity-75 hover:opacity-100">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Camera Scanner Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Camera QR Scanner</h2>
+            <p class="text-xs text-slate-500">Point rear camera at guest's digital pass QR code</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnStartCam" onclick="startCameraScanner()"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+              Start Camera
+            </button>
+            <button id="btnStopCam" onclick="stopCameraScanner()"
+                    class="hidden bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+              Stop
+            </button>
+          </div>
+        </div>
+
+        <div id="qr-reader" class="w-full max-w-md mx-auto"></div>
+        <div id="camStatusText" class="text-center text-xs font-medium text-slate-500 mt-2.5">
+          Tap <strong class="text-emerald-700">Start Camera</strong> to begin scanning passes.
+        </div>
+      </div>
+
+      <!-- Manual Pass ID Verification -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
+          Manual Pass ID Verification (If Screen Is Dim/Damaged)
+        </label>
+        <form onsubmit="handleManualVerify(event)" class="flex gap-2">
+          <input type="text" id="manualPassInput" placeholder="e.g. KMF-D91609-01 or D91609-01"
+                 class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase tracking-wider focus:outline-none focus:border-[#5c162e]" required />
+          <button type="submit" id="btnManualVerify"
+                  class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition">
+            Verify
+          </button>
+        </form>
+      </div>
+
+      <!-- Recent Scans Log on Current Device -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            Recent Scans on This Device
+          </h3>
+          <span id="scanCountBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 scans</span>
+        </div>
+        <div id="recentScansList" class="divide-y divide-slate-100 text-xs">
+          <p class="text-slate-400 py-3 text-center">No passes scanned yet in this session.</p>
+        </div>
       </div>
     </section>
 
-    <section class="status-card" id="status-card">
-      <div class="status-title" id="status-title">Ready to Scan</div>
-      <div class="status-sub" id="status-sub">Hold guest QR Code inside the frame</div>
-      <button class="retry-btn" id="retry-btn" onclick="startCamera()">Start Camera</button>
+    <!-- =================================================================== -->
+    <!-- VIEW 2: GUEST SELF-SERVICE PASS LOOKUP                              -->
+    <!-- =================================================================== -->
+    <section id="view-lookup" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+          Guest Portal
+        </span>
+        <h2 class="text-lg font-extrabold text-slate-900 mt-1">Retrieve Your Digital QR Entry Pass</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          Enter the registered <strong>Email Address</strong> or <strong>10-digit Phone Number</strong> used during registration to view and screenshot your entry pass(es).
+        </p>
+
+        <form onsubmit="handlePassLookup(event)" class="mt-4 flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="lookupQueryInput" placeholder="Enter registered email or phone number..."
+                 class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-[#5c162e]" required />
+          <button type="submit" id="btnLookup"
+                  class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-6 py-3 rounded-xl shadow-sm transition">
+            Find Passes
+          </button>
+        </form>
+      </div>
+
+      <div id="lookupResultsContainer" class="space-y-3"></div>
     </section>
 
-    <section class="recent-box">
-      <div class="recent-header">
-        <span>Recent Gate Activity</span>
-        <span id="sync-status">Live Sync</span>
+    <!-- =================================================================== -->
+    <!-- VIEW 3: WALK-IN SPOT REGISTRATION DESK                              -->
+    <!-- =================================================================== -->
+    <section id="view-spot" class="hidden space-y-4">
+
+      <!-- Volunteer Desk Unlock Gate -->
+      <div id="spotLockCard" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm text-center max-w-md mx-auto">
+        <div class="w-12 h-12 rounded-2xl bg-[#5c162e]/10 text-[#5c162e] flex items-center justify-center mx-auto font-extrabold text-lg">
+          PIN
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-900 mt-3">Spot Registration Desk</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Authorized gate desk volunteers only. Enter Desk PIN (<strong>2027</strong>) to issue instant walk-in QR passes.
+        </p>
+        <form onsubmit="unlockSpotDesk(event)" class="mt-4 flex gap-2">
+          <input type="password" id="spotPinInput" inputmode="numeric" placeholder="Enter PIN"
+                 class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-sm font-extrabold tracking-widest focus:outline-none focus:border-[#5c162e]" required />
+          <button type="submit"
+                  class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-5 py-2.5 rounded-xl">
+            Unlock
+          </button>
+        </form>
       </div>
-      <div class="recent-list" id="recent-list">
-        <div style="color: var(--muted); text-align:center; padding: 12px 0;">No scans recorded yet</div>
+
+      <!-- Unlocked Spot Issuance Form -->
+      <div id="spotFormCard" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Issue Walk-In Spot Pass</h2>
+            <p class="text-xs text-slate-500">Generates instant unique QR passes &amp; logs in Master Database</p>
+          </div>
+          <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Desk Active</span>
+        </div>
+
+        <form onsubmit="handleSpotIssuance(event)" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Primary Guest Full Name *</label>
+              <input type="text" id="spotName" required placeholder="e.g. Debashis Mukherjee"
+                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+              <input type="tel" id="spotPhone" required placeholder="e.g. +91 98300XXXXX"
+                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email (Optional)</label>
+              <input type="email" id="spotEmail" placeholder="guest@email.com"
+                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Permitted Session *</label>
+              <select id="spotSession"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
+                <option value="BOTH">Both Sessions (9th &amp; 10th)</option>
+                <option value="9TH_EVE">9th Jan Evening Only</option>
+                <option value="10TH_MORN">10th Jan Morning Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Total Guests (1–5) *</label>
+              <select id="spotGuests" onchange="toggleSpotExtraNames()"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
+                <option value="1">1 Guest (Alone)</option>
+                <option value="2">2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="5">5 Guests</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="spotExtraNamesBox" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              Accompanying Guests' Names (Comma-separated for Guests 2–5)
+            </label>
+            <input type="text" id="spotExtraNames" placeholder="e.g. Rina Mukherjee, Aarav Mukherjee"
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+          </div>
+
+          <button type="submit" id="btnSpotIssue"
+                  class="w-full bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-extrabold py-3 rounded-xl shadow-md transition">
+            Generate Instant Spot QR Pass(es)
+          </button>
+        </form>
       </div>
+
+      <div id="spotIssuedResults" class="space-y-3"></div>
     </section>
+
   </main>
 
-  <footer class="manual-footer">
-    <input type="text" id="manual-id" placeholder="Manual ID (HME-XXXXXXXX)" onkeydown="if(event.key==='Enter') verifyManual()">
-    <button onclick="verifyManual()">Check</button>
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+    <p class="font-semibold text-slate-700">Supported by: Doogar Family Foundation &amp; Kathgola Garden Estate</p>
+    <p class="mt-1 text-[11px] text-slate-500">Designed &amp; Developed by <strong class="text-[#5c162e]">Code Hack with Sorif</strong></p>
   </footer>
 
-  <canvas id="scan-canvas" style="display:none;"></canvas>
-
+  <!-- APPLICATION LOGIC -->
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzx10QDhb5qiByI7qihrHUV-TXANDy7Dh2UdpU6JC2miCV082Bom2UevS8mo_A009EC/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwUwQz7oDod3WHK1RGwqHZ9aRE8E-Sm1lKxrTu5koLfvRm55LrGwKPw1LKvHrqBpeJyYg/exec";
 
-    const video = document.getElementById("video");
-    const canvas = document.getElementById("scan-canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let html5QrCode = null;
+    let isScanning = false;
+    let isVerifying = false;
+    let lastScannedCode = "";
+    let lastScannedTime = 0;
+    const recentScans = [];
 
-    let stream = null;
-    let facingMode = "environment";
-    let torchOn = false;
-    let isProcessing = false;
-    let detector = null;
-    let scanTimer = null;
-    let recentLogs = [];
+    // Initialize Preferences & Stats on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedLane = localStorage.getItem("kmf_gate_lane");
+      const savedSession = localStorage.getItem("kmf_session_mode");
+      if (savedLane) document.getElementById("gateLaneSelect").value = savedLane;
+      if (savedSession) document.getElementById("sessionModeSelect").value = savedSession;
 
-    // Audio + Vibration Feedback
-    function triggerFeedback(type) {
+      if (sessionStorage.getItem("kmf_spot_unlocked") === "true") {
+        document.getElementById("spotLockCard").classList.add("hidden");
+        document.getElementById("spotFormCard").classList.remove("hidden");
+      }
+
+      fetchLiveStats(false);
+      setInterval(() => fetchLiveStats(false), 20000);
+    });
+
+    function saveGatePrefs() {
+      localStorage.setItem("kmf_gate_lane", document.getElementById("gateLaneSelect").value);
+      localStorage.setItem("kmf_session_mode", document.getElementById("sessionModeSelect").value);
+    }
+
+    // Tab Navigation
+    function switchTab(tabName) {
+      ["scanner", "lookup", "spot"].forEach(name => {
+        const view = document.getElementById("view-" + name);
+        const btn = document.getElementById("tab-" + name);
+        if (name === tabName) {
+          view.classList.remove("hidden");
+          btn.className = "tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-[#5c162e] text-white shadow-sm transition";
+        } else {
+          view.classList.add("hidden");
+          btn.className = "tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        }
+      });
+    }
+
+    // Fetch Global Live Counter
+    async function fetchLiveStats(manual) {
+      const btn = document.getElementById("btnRefreshStats");
+      if (manual) btn.textContent = "Updating...";
+      try {
+        const res = await fetch(`${API_URL}?action=stats`);
+        const data = await res.json();
+        updateStatsUI(data);
+      } catch (err) {
+        console.error("Stats fetch error:", err);
+      } finally {
+        if (manual) btn.textContent = "Refresh";
+      }
+    }
+
+    function updateStatsUI(stats) {
+      if (!stats) return;
+      document.getElementById("statIssued").textContent = stats.totalIssued ?? "--";
+      document.getElementById("statEntered").textContent = stats.totalEntered ?? "--";
+      document.getElementById("stat9th").textContent = stats.eve9Entered ?? "--";
+      document.getElementById("stat10th").textContent = stats.morn10Entered ?? "--";
+    }
+
+    // Audio & Vibration Feedback
+    function playBeep(isValid) {
       try {
         if (navigator.vibrate) {
-          navigator.vibrate(type === "valid" ? [90] : (type === "invalid" ? [180, 90, 180] : [40]));
+          navigator.vibrate(isValid ? [120] : [180, 80, 180]);
         }
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type === "invalid" ? "sawtooth" : "sine";
-        osc.frequency.setValueAtTime(
-          type === "detect" ? 660 : (type === "valid" ? 980 : 210),
-          audioCtx.currentTime
-        );
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + (type === "invalid" ? 0.35 : 0.14));
+        gain.connect(ctx.destination);
+
+        if (isValid) {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.22);
+        } else {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, ctx.currentTime);
+          gain.gain.setValueAtTime(0.28, ctx.currentTime);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        }
       } catch (e) {}
     }
 
-    function updateStatusCard(state, title, sub, showRetry = false) {
-      const card = document.getElementById("status-card");
-      card.className = "status-card " + state;
-      document.getElementById("status-title").innerText = title;
-      document.getElementById("status-sub").innerText = sub;
-      document.getElementById("retry-btn").style.display = showRetry ? "inline-block" : "none";
+    // Camera QR Scanner Controls
+    async function startCameraScanner() {
+      if (isScanning) return;
+      const statusText = document.getElementById("camStatusText");
+      statusText.textContent = "Starting rear camera...";
+
+      try {
+        html5QrCode = new Html5Qrcode("qr-reader");
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 12, qrbox: { width: 235, height: 235 } },
+          onQrScanSuccess,
+          () => {}
+        );
+        isScanning = true;
+        document.getElementById("btnStartCam").classList.add("hidden");
+        document.getElementById("btnStopCam").classList.remove("hidden");
+        statusText.innerHTML = '<span class="text-emerald-700 font-bold">Camera Live — Ready to Scan</span>';
+      } catch (err) {
+        statusText.innerHTML = '<span class="text-rose-600 font-bold">Camera access denied or unavailable. Please allow camera permission or use Manual Verification below.</span>';
+      }
     }
 
-    function appendRecentLog(name, id, isValid, reason) {
-      const timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      recentLogs.unshift({ name, id, isValid, reason, timeStr });
-      if (recentLogs.length > 10) recentLogs.pop();
+    async function stopCameraScanner() {
+      if (!html5QrCode || !isScanning) return;
+      try {
+        await html5QrCode.stop();
+        html5QrCode.clear();
+      } catch (e) {}
+      isScanning = false;
+      document.getElementById("btnStopCam").classList.add("hidden");
+      document.getElementById("btnStartCam").classList.remove("hidden");
+      document.getElementById("camStatusText").textContent = "Camera stopped.";
+    }
 
-      const list = document.getElementById("recent-list");
-      list.innerHTML = recentLogs.map(item => `
-        <div class="recent-item">
+    function onQrScanSuccess(decodedText) {
+      const cleanCode = (decodedText || "").trim().toUpperCase();
+      const now = Date.now();
+      if (!cleanCode || isVerifying) return;
+      // 3.5-second duplicate cooldown for same pass
+      if (cleanCode === lastScannedCode && (now - lastScannedTime) < 3500) return;
+
+      lastScannedCode = cleanCode;
+      lastScannedTime = now;
+      verifyTicketCode(cleanCode);
+    }
+
+    function handleManualVerify(e) {
+      e.preventDefault();
+      const input = document.getElementById("manualPassInput");
+      const code = input.value.trim().toUpperCase();
+      if (!code || isVerifying) return;
+      verifyTicketCode(code);
+      input.value = "";
+    }
+
+    async function verifyTicketCode(code) {
+      isVerifying = true;
+      const lane = document.getElementById("gateLaneSelect").value;
+      const session = document.getElementById("sessionModeSelect").value;
+      const btnManual = document.getElementById("btnManualVerify");
+      btnManual.disabled = true;
+      btnManual.textContent = "Checking...";
+
+      showResultBanner({
+        valid: null,
+        badge: "VERIFYING",
+        title: "Checking Pass: " + code,
+        subtitle: `${lane} • Please wait...`
+      });
+
+      try {
+        const params = new URLSearchParams({
+          ticket: code,
+          session: session,
+          lane: lane
+        });
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await res.json();
+
+        playBeep(Boolean(data.valid));
+        showResultBanner({
+          valid: Boolean(data.valid),
+          badge: data.reason || (data.valid ? "VERIFIED" : "DENIED"),
+          title: data.title || (data.valid ? "ENTRY PERMITTED" : "ENTRY DENIED"),
+          subtitle: data.subtitle || code
+        });
+
+        if (data.stats) updateStatsUI(data.stats);
+        addRecentScan(data, lane);
+      } catch (err) {
+        playBeep(false);
+        showResultBanner({
+          valid: false,
+          badge: "NETWORK ERROR",
+          title: "Connection Failed — Retry Scan",
+          subtitle: "Check internet connection at gate and scan again."
+        });
+      } finally {
+        isVerifying = false;
+        btnManual.disabled = false;
+        btnManual.textContent = "Verify";
+      }
+    }
+
+    function showResultBanner({ valid, badge, title, subtitle }) {
+      const box = document.getElementById("scanResultBox");
+      const badgeEl = document.getElementById("resBadge");
+      const titleEl = document.getElementById("resTitle");
+      const subEl = document.getElementById("resSubtitle");
+
+      box.classList.remove(
+        "hidden",
+        "bg-emerald-50", "border-emerald-500", "text-emerald-950",
+        "bg-rose-50", "border-rose-500", "text-rose-950",
+        "bg-amber-50", "border-amber-400", "text-amber-950"
+      );
+
+      if (valid === true) {
+        box.classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-950");
+        badgeEl.className = "inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5 bg-emerald-600 text-white";
+      } else if (valid === false) {
+        box.classList.add("bg-rose-50", "border-rose-500", "text-rose-950");
+        badgeEl.className = "inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5 bg-rose-600 text-white";
+      } else {
+        box.classList.add("bg-amber-50", "border-amber-400", "text-amber-950");
+        badgeEl.className = "inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5 bg-amber-500 text-white";
+      }
+
+      badgeEl.textContent = badge;
+      titleEl.textContent = title;
+      subEl.textContent = subtitle;
+    }
+
+    function dismissResult() {
+      document.getElementById("scanResultBox").classList.add("hidden");
+    }
+
+    function addRecentScan(data, lane) {
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      recentScans.unshift({
+        valid: Boolean(data.valid),
+        guestName: data.guestName || "Unknown",
+        passId: data.passId || "",
+        reason: data.reason || "",
+        lane,
+        timeStr
+      });
+      if (recentScans.length > 12) recentScans.pop();
+
+      document.getElementById("scanCountBadge").textContent = `${recentScans.length} scans`;
+      const container = document.getElementById("recentScansList");
+      container.innerHTML = recentScans.map(item => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
           <div>
-            <strong>${item.name}</strong>
-            <div class="guest-meta">${item.id} • ${item.timeStr}</div>
+            <div class="font-extrabold text-slate-900">${escapeHtml(item.guestName)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(item.passId)} &bull; ${escapeHtml(item.timeStr)}</div>
           </div>
-          <span class="${item.isValid ? 'badge-ok' : 'badge-no'}">${item.reason}</span>
+          <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${item.valid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+            ${escapeHtml(item.reason)}
+          </span>
         </div>
       `).join("");
     }
 
-    // Fetch Live Verified Count on Load
-    function refreshStats() {
-      fetch(`${SCRIPT_URL}?action=stats`)
-        .then(r => r.json())
-        .then(d => {
-          if (d.totalVerified !== undefined) {
-            document.getElementById("verified-count").innerText = d.totalVerified;
-          }
-        })
-        .catch(() => {});
-    }
+    // Guest Self-Service Pass Lookup
+    async function handlePassLookup(e) {
+      e.preventDefault();
+      const query = document.getElementById("lookupQueryInput").value.trim();
+      if (!query) return;
 
-    // Initialize Native Hardware BarcodeDetector + Async jsQR Fallback
-    async function initQrEngine() {
-      if ("BarcodeDetector" in window) {
-        try {
-          detector = new BarcodeDetector({ formats: ["qr_code"] });
+      const btn = document.getElementById("btnLookup");
+      const container = document.getElementById("lookupResultsContainer");
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+      container.innerHTML = '<div class="text-center text-xs font-semibold text-slate-500 py-6">Searching festival registry...</div>';
+
+      try {
+        const params = new URLSearchParams({ action: "lookup", query });
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await res.json();
+
+        if (!data.found || !data.passes || data.passes.length === 0) {
+          container.innerHTML = `
+            <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-xs font-semibold text-center">
+              ${escapeHtml(data.message || "No passes found for this Email or Phone Number.")}
+            </div>`;
           return;
-        } catch (e) {}
-      }
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
-      document.head.appendChild(script);
-    }
+        }
 
-    async function startCamera() {
-      if (scanTimer) clearInterval(scanTimer);
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      torchOn = false;
-      document.getElementById("torch-btn").classList.remove("active");
-
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        video.srcObject = stream;
-        await video.play();
-
-        const track = stream.getVideoTracks()[0];
-        const caps = track.getCapabilities ? track.getCapabilities() : {};
-        document.getElementById("torch-btn").style.display = caps.torch ? "inline-block" : "none";
-        document.getElementById("cam-badge").innerText = "● Live Scanner Active";
-
-        startScanLoop();
+        container.innerHTML = data.passes.map((p, idx) => renderPassCard(p, idx, data.passes.length)).join("");
       } catch (err) {
-        document.getElementById("cam-badge").innerText = "Camera Blocked";
-        updateStatusCard(
-          "invalid",
-          "Camera Access Denied",
-          "Allow Camera permission from browser address bar and tap Start Camera",
-          true
-        );
+        container.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-xs font-semibold text-center">
+            Unable to connect right now. Please try again.
+          </div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Find Passes";
       }
     }
 
-    function startScanLoop() {
-      scanTimer = setInterval(async () => {
-        if (isProcessing || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+    function renderPassCard(p, idx, total) {
+      const s9 = (p.status9 || (p.has9th ? "ACTIVE" : "NOT BOOKED")).toUpperCase();
+      const s10 = (p.status10 || (p.has10th ? "ACTIVE" : "NOT BOOKED")).toUpperCase();
 
-        // 1. Hardware-accelerated BarcodeDetector
-        if (detector) {
-          try {
-            const barcodes = await detector.detect(video);
-            if (barcodes.length > 0 && barcodes[0].rawValue) {
-              verifyTicketCode(barcodes[0].rawValue);
-              return;
-            }
-          } catch (e) {}
-        }
+      const badge9 = s9 === "NOT BOOKED"
+        ? '<span class="text-rose-700 font-extrabold">NOT BOOKED</span>'
+        : (s9 === "USED" ? '<span class="text-amber-700 font-extrabold">USED</span>' : '<span class="text-emerald-700 font-extrabold">PERMITTED</span>');
 
-        // 2. Fast Downscaled Fallback using jsQR
-        if (window.jsQR) {
-          const scale = Math.min(1, 640 / video.videoWidth);
-          canvas.width = Math.floor(video.videoWidth * scale);
-          canvas.height = Math.floor(video.videoHeight * scale);
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const code = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
-          if (code && code.data) {
-            verifyTicketCode(code.data);
-          }
-        }
-      }, 140);
+      const badge10 = s10 === "NOT BOOKED"
+        ? '<span class="text-rose-700 font-extrabold">NOT BOOKED</span>'
+        : (s10 === "USED" ? '<span class="text-amber-700 font-extrabold">USED</span>' : '<span class="text-emerald-700 font-extrabold">PERMITTED</span>');
+
+      return `
+        <div class="bg-[#fffdf9] border-2 border-[#d4af37] rounded-2xl overflow-hidden shadow-sm max-w-md mx-auto">
+          <div class="bg-[#5c162e] px-4 py-2 text-white text-[11px] font-bold flex justify-between items-center">
+            <span>OFFICIAL ENTRY PASS</span>
+            <span class="text-amber-300">CARD ${idx + 1} OF ${total}</span>
+          </div>
+          <div class="p-4">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Guest Name</div>
+            <div class="text-lg font-extrabold text-slate-900">${escapeHtml(p.guestName)}</div>
+            <div class="text-[11px] text-slate-500">Booking ID: <strong>${escapeHtml(p.bookingId)}</strong></div>
+
+            <div class="grid grid-cols-2 gap-2 mt-3 text-[11px]">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-slate-500 font-bold">9TH JAN (EVENING)</div>
+                <div class="mt-0.5">${badge9}</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-slate-500 font-bold">10TH JAN (MORNING)</div>
+                <div class="mt-0.5">${badge10}</div>
+              </div>
+            </div>
+
+            <div class="border-t-2 border-dashed border-slate-200 my-4"></div>
+
+            <div class="text-center">
+              <img src="${escapeHtml(p.qrUrl)}" alt="QR ${escapeHtml(p.passId)}"
+                   class="w-44 h-44 mx-auto border-4 border-white rounded-xl shadow" />
+              <div class="mt-2 text-sm font-extrabold tracking-wider text-slate-900">
+                PASS ID: ${escapeHtml(p.passId)}
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Screenshot &amp; present at Kathgola Garden Gate
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    function verifyTicketCode(rawCode) {
-      if (isProcessing) return;
-      isProcessing = true;
-
-      triggerFeedback("detect");
-      document.getElementById("cam-badge").innerText = "Verifying...";
-      document.getElementById("sync-status").innerText = "Checking...";
-      updateStatusCard("checking", "Verifying Ticket...", `Scanning ID: ${rawCode}`);
-
-      fetch(`${SCRIPT_URL}?ticket=${encodeURIComponent(rawCode)}`)
-        .then(res => res.json())
-        .then(data => {
-          updateStatusCard(data.valid ? "valid" : "invalid", data.title, data.subtitle);
-          triggerFeedback(data.valid ? "valid" : "invalid");
-
-          if (data.totalVerified !== undefined) {
-            document.getElementById("verified-count").innerText = data.totalVerified;
-          }
-          appendRecentLog(
-            data.guestName || "Guest",
-            data.ticketId || rawCode,
-            data.valid,
-            data.reason || (data.valid ? "VERIFIED" : "BLOCKED")
-          );
-
-          if (data.valid) {
-            document.getElementById("manual-id").value = "";
-          }
-
-          setTimeout(() => {
-            document.getElementById("cam-badge").innerText = "● Ready for Next QR";
-            document.getElementById("sync-status").innerText = "Live Sync";
-            isProcessing = false;
-          }, 2200);
-        })
-        .catch(() => {
-          updateStatusCard("invalid", "Network Error", "Weak internet connection. Please scan again.");
-          triggerFeedback("invalid");
-          setTimeout(() => {
-            document.getElementById("cam-badge").innerText = "● Ready for Next QR";
-            document.getElementById("sync-status").innerText = "Retry";
-            isProcessing = false;
-          }, 2000);
-        });
+    // Spot Desk Controls
+    function unlockSpotDesk(e) {
+      e.preventDefault();
+      const pin = document.getElementById("spotPinInput").value.trim();
+      if (pin === "2027") {
+        sessionStorage.setItem("kmf_spot_unlocked", "true");
+        document.getElementById("spotLockCard").classList.add("hidden");
+        document.getElementById("spotFormCard").classList.remove("hidden");
+      } else {
+        alert("Incorrect Desk PIN!");
+      }
     }
 
-    function verifyManual() {
-      const val = document.getElementById("manual-id").value.trim();
-      if (val) verifyTicketCode(val);
+    function toggleSpotExtraNames() {
+      const count = parseInt(document.getElementById("spotGuests").value, 10);
+      const box = document.getElementById("spotExtraNamesBox");
+      if (count > 1) box.classList.remove("hidden");
+      else box.classList.add("hidden");
     }
 
-    function switchCamera() {
-      facingMode = facingMode === "environment" ? "user" : "environment";
-      startCamera();
-    }
+    async function handleSpotIssuance(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSpotIssue");
+      const out = document.getElementById("spotIssuedResults");
 
-    async function toggleTorch() {
-      if (!stream) return;
-      const track = stream.getVideoTracks()[0];
+      btn.disabled = true;
+      btn.textContent = "Generating Passes...";
+      out.innerHTML = "";
+
       try {
-        torchOn = !torchOn;
-        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
-        document.getElementById("torch-btn").classList.toggle("active", torchOn);
-      } catch (e) {}
+        const params = new URLSearchParams({
+          action: "spot",
+          name: document.getElementById("spotName").value.trim(),
+          phone: document.getElementById("spotPhone").value.trim(),
+          email: document.getElementById("spotEmail").value.trim(),
+          session: document.getElementById("spotSession").value,
+          guests: document.getElementById("spotGuests").value,
+          extraNames: document.getElementById("spotExtraNames").value.trim()
+        });
+
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await res.json();
+
+        if (data.success && data.passes) {
+          out.innerHTML = `
+            <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl p-3 text-xs font-bold text-center">
+              Walk-In Booking Confirmed (${escapeHtml(data.bookingId)}) — Show QR code(s) below to guest:
+            </div>
+          ` + data.passes.map((p, idx) => renderPassCard(p, idx, data.passes.length)).join("");
+
+          e.target.reset();
+          toggleSpotExtraNames();
+          fetchLiveStats(false);
+        } else {
+          alert("Could not issue spot pass. Please retry.");
+        }
+      } catch (err) {
+        alert("Network error while issuing spot pass.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Instant Spot QR Pass(es)";
+      }
     }
 
-    refreshStats();
-    initQrEngine();
-    startCamera();
+    function escapeHtml(str) {
+      return (str || "").toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
   </script>
 </body>
 </html>
