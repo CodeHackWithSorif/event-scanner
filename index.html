@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kathgola Music Festival -2027 | Official Gate & Pass Portal</title>
+  <title>Kathgola Music Festival - 2027 | Official Gate &amp; Pass Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
     .font-heritage {
-      font-family: 'Cinzel', serif;
+      font-family: 'Cinzel', Georgia, serif;
     }
     .royal-header {
       background: linear-gradient(135deg, #3b091b 0%, #5c162e 55%, #4a0e23 100%);
@@ -37,21 +38,23 @@
     #qr-reader__dashboard_section_swaplink {
       display: none !important;
     }
+    .svg-qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
     @keyframes pulseSuccess {
-      0% { transform: scale(0.97); }
-      50% { transform: scale(1.01); }
+      0% { transform: scale(0.98); }
       100% { transform: scale(1); }
     }
     .animate-result {
-      animation: pulseSuccess 0.28s ease-out;
+      animation: pulseSuccess 0.2s ease-out;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ===================================================================== -->
-  <!-- FULL-SYSTEM SERVER-VERIFIED SECURITY LOCK SCREEN                      -->
-  <!-- ===================================================================== -->
+  <!-- FULL-SYSTEM SERVER-VERIFIED SECURITY LOCK SCREEN -->
   <div id="authLockOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-[#2a0613] via-[#4a0e23] to-[#1e050e] flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-[#d4af37] overflow-hidden">
       <div class="bg-[#5c162e] px-6 py-6 text-center border-b-2 border-[#d4af37]">
@@ -59,10 +62,10 @@
           Authorized Access Only
         </span>
         <h1 class="font-heritage text-xl font-extrabold text-amber-300 mt-2">
-          KATHGOLA MUSIC FESTIVAL -2027
+          KATHGOLA MUSIC FESTIVAL - 2027
         </h1>
         <p class="text-xs text-rose-100/90 mt-1">
-          Sripat Singh College &amp; Rani Dhanya Kumari College
+          Jointly Organized by: Sripat Singh College &amp; Rani Dhanya Kumari College
         </p>
       </div>
 
@@ -100,9 +103,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- PROTECTED PORTAL CONTENT (HIDDEN UNTIL AUTHENTICATED)                 -->
-  <!-- ===================================================================== -->
+  <!-- PROTECTED PORTAL CONTENT -->
   <div id="protectedPortal" class="hidden min-h-screen flex flex-col">
 
     <!-- ROYAL HERITAGE HEADER -->
@@ -114,10 +115,10 @@
               <span>Entry By Card Only</span>
             </div>
             <h1 class="font-heritage text-lg sm:text-2xl font-extrabold text-amber-300 tracking-wide mt-1">
-              KATHGOLA MUSIC FESTIVAL -2027
+              KATHGOLA MUSIC FESTIVAL - 2027
             </h1>
             <p class="text-xs sm:text-sm text-rose-100/90 font-medium">
-              Sripat Singh College &amp; Rani Dhanya Kumari College
+              Jointly Organized by: Sripat Singh College &amp; Rani Dhanya Kumari College
             </p>
             <p class="text-[11px] text-rose-200/80 mt-0.5">
               Venue: <strong class="text-white">Kathgola Garden</strong> &bull; <strong class="text-white">9th &amp; 10th January, 2027</strong>
@@ -144,7 +145,7 @@
         <div class="mt-4 bg-black/25 border border-amber-400/30 rounded-xl p-3">
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
               Live Gate &amp; Capacity Counter
             </span>
             <button onclick="fetchLiveStats(true)" id="btnRefreshStats"
@@ -195,9 +196,7 @@
     <!-- MAIN CONTENT AREA -->
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
 
-      <!-- =================================================================== -->
-      <!-- VIEW 1: MULTI-LANE GATE QR SCANNER                                  -->
-      <!-- =================================================================== -->
+      <!-- VIEW 1: MULTI-LANE GATE QR SCANNER -->
       <section id="view-scanner" class="space-y-4">
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -211,7 +210,7 @@
                 <option value="Main Gate - Lane 1">Main Gate - Lane 1</option>
                 <option value="Main Gate - Lane 2">Main Gate - Lane 2</option>
                 <option value="Main Gate - Lane 3">Main Gate - Lane 3</option>
-                <option value="VIP & Artist Gate">VIP &amp; Artist Gate</option>
+                <option value="VIP &amp; Artist Gate">VIP &amp; Artist Gate</option>
                 <option value="Garden North Gate">Garden North Gate</option>
               </select>
             </div>
@@ -298,9 +297,7 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- VIEW 2: PASS REGISTRY LOOKUP                                        -->
-      <!-- =================================================================== -->
+      <!-- VIEW 2: PASS REGISTRY LOOKUP -->
       <section id="view-lookup" class="hidden space-y-4">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
@@ -324,9 +321,7 @@
         <div id="lookupResultsContainer" class="space-y-3"></div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- VIEW 3: WALK-IN SPOT REGISTRATION DESK                              -->
-      <!-- =================================================================== -->
+      <!-- VIEW 3: WALK-IN SPOT REGISTRATION DESK -->
       <section id="view-spot" class="hidden space-y-4">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
@@ -408,7 +403,7 @@
 
   <!-- APPLICATION LOGIC -->
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwUwQz7oDod3WHK1RGwqHZ9aRE8E-Sm1lKxrTu5koLfvRm55LrGwKPw1LKvHrqBpeJyYg/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyIEdw84kS0huB3_l9_1-7fsfkHNIOE74VZxJ7Ds9mtNZoRi1snn3hhaA15SrBUNcooqg/exec";
 
     let staffAuthToken = "";
     let html5QrCode = null;
@@ -417,9 +412,9 @@
     let lastScannedCode = "";
     let lastScannedTime = 0;
     let statsTimer = null;
+    let sharedAudioCtx = null;
     const recentScans = [];
 
-    // Restore session if already authenticated in current browser tab
     window.addEventListener("DOMContentLoaded", () => {
       const savedLane = localStorage.getItem("kmf_gate_lane");
       const savedSession = localStorage.getItem("kmf_session_mode");
@@ -433,7 +428,16 @@
       }
     });
 
-    // Server-Side Password Authentication
+    async function fetchWithTimeout(url, timeoutMs = 8500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function handleSystemUnlock(e) {
       e.preventDefault();
       const pwdInput = document.getElementById("systemPasswordInput");
@@ -448,7 +452,7 @@
 
       try {
         const params = new URLSearchParams({ action: "login", password });
-        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 9000);
         const data = await res.json();
 
         if (data.authenticated) {
@@ -461,7 +465,7 @@
           errBox.classList.remove("hidden");
         }
       } catch (err) {
-        errBox.textContent = "Network error while verifying password. Check internet connection.";
+        errBox.textContent = "Network timeout or connection error. Check internet and retry.";
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -474,7 +478,9 @@
       document.getElementById("protectedPortal").classList.remove("hidden");
       fetchLiveStats(false);
       if (statsTimer) clearInterval(statsTimer);
-      statsTimer = setInterval(() => fetchLiveStats(false), 20000);
+      statsTimer = setInterval(() => {
+        if (!document.hidden) fetchLiveStats(false);
+      }, 30000);
     }
 
     async function lockPortal() {
@@ -491,7 +497,10 @@
       localStorage.setItem("kmf_session_mode", document.getElementById("sessionModeSelect").value);
     }
 
-    function switchTab(tabName) {
+    async function switchTab(tabName) {
+      if (tabName !== "scanner" && isScanning) {
+        await stopCameraScanner();
+      }
       ["scanner", "lookup", "spot"].forEach(name => {
         const view = document.getElementById("view-" + name);
         const btn = document.getElementById("tab-" + name);
@@ -511,7 +520,7 @@
       if (manual) btn.textContent = "Updating...";
       try {
         const params = new URLSearchParams({ action: "stats", auth: staffAuthToken });
-        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 8000);
         const data = await res.json();
         if (data.unauthorized) {
           lockPortal();
@@ -536,27 +545,32 @@
     function playBeep(isValid) {
       try {
         if (navigator.vibrate) {
-          navigator.vibrate(isValid ? [120] : [180, 80, 180]);
+          navigator.vibrate(isValid ? [100] : [160, 70, 160]);
         }
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+
+        const now = sharedAudioCtx.currentTime;
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(sharedAudioCtx.destination);
 
         if (isValid) {
           osc.type = "sine";
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.1);
-          gain.gain.setValueAtTime(0.25, ctx.currentTime);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.22);
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1174.66, now + 0.09);
+          gain.gain.setValueAtTime(0.22, now);
+          osc.start(now);
+          osc.stop(now + 0.2);
         } else {
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(220, ctx.currentTime);
-          gain.gain.setValueAtTime(0.28, ctx.currentTime);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.35);
+          osc.frequency.setValueAtTime(220, now);
+          gain.gain.setValueAtTime(0.25, now);
+          osc.start(now);
+          osc.stop(now + 0.32);
         }
       } catch (e) {}
     }
@@ -564,13 +578,20 @@
     async function startCameraScanner() {
       if (isScanning) return;
       const statusText = document.getElementById("camStatusText");
-      statusText.textContent = "Starting rear camera...";
+      if (typeof Html5Qrcode === "undefined") {
+        statusText.innerHTML = '<span class="text-rose-600 font-bold">Scanner library loading... Tap Start Camera again in 1 second.</span>';
+        return;
+      }
 
+      statusText.textContent = "Starting rear camera...";
       try {
-        html5QrCode = new Html5Qrcode("qr-reader");
+        html5QrCode = new Html5Qrcode("qr-reader", {
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+          verbose: false
+        });
         await html5QrCode.start(
           { facingMode: "environment" },
-          { fps: 12, qrbox: { width: 235, height: 235 } },
+          { fps: 10, qrbox: { width: 230, height: 230 } },
           onQrScanSuccess,
           () => {}
         );
@@ -599,7 +620,7 @@
       const cleanCode = (decodedText || "").trim().toUpperCase();
       const now = Date.now();
       if (!cleanCode || isVerifying) return;
-      if (cleanCode === lastScannedCode && (now - lastScannedTime) < 3500) return;
+      if (cleanCode === lastScannedCode && (now - lastScannedTime) < 3000) return;
 
       lastScannedCode = cleanCode;
       lastScannedTime = now;
@@ -637,7 +658,7 @@
           session: session,
           lane: lane
         });
-        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 8500);
         const data = await res.json();
 
         if (data.unauthorized) {
@@ -659,9 +680,9 @@
         playBeep(false);
         showResultBanner({
           valid: false,
-          badge: "NETWORK ERROR",
-          title: "Connection Failed — Retry Scan",
-          subtitle: "Check internet connection at gate and scan again."
+          badge: "NETWORK TIMEOUT",
+          title: "Slow Connection — Retry Scan",
+          subtitle: "Check mobile data at gate and scan again."
         });
       } finally {
         isVerifying = false;
@@ -713,7 +734,7 @@
         lane,
         timeStr
       });
-      if (recentScans.length > 12) recentScans.pop();
+      if (recentScans.length > 10) recentScans.pop();
 
       document.getElementById("scanCountBadge").textContent = `${recentScans.length} scans`;
       const container = document.getElementById("recentScansList");
@@ -743,7 +764,7 @@
 
       try {
         const params = new URLSearchParams({ action: "lookup", auth: staffAuthToken, query });
-        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 9000);
         const data = await res.json();
 
         if (data.unauthorized) {
@@ -763,12 +784,25 @@
       } catch (err) {
         container.innerHTML = `
           <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-xs font-semibold text-center">
-            Unable to connect right now. Please try again.
+            Connection timeout. Please check internet and try again.
           </div>`;
       } finally {
         btn.disabled = false;
         btn.textContent = "Find Passes";
       }
+    }
+
+    function buildCrispSvgQr(passId, fallbackUrl) {
+      try {
+        if (typeof qrcode !== "undefined") {
+          const qr = qrcode(0, "M");
+          qr.addData(passId);
+          qr.make();
+          const svgMarkup = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+          return `<div class="svg-qr-box w-44 h-44 mx-auto bg-white p-2 border-2 border-slate-200 rounded-xl shadow">${svgMarkup}</div>`;
+        }
+      } catch (e) {}
+      return `<img src="${escapeHtml(fallbackUrl)}" alt="QR ${escapeHtml(passId)}" class="w-44 h-44 mx-auto border-4 border-white rounded-xl shadow" />`;
     }
 
     function renderPassCard(p, idx, total) {
@@ -782,6 +816,8 @@
       const badge10 = s10 === "NOT BOOKED"
         ? '<span class="text-rose-700 font-extrabold">NOT BOOKED</span>'
         : (s10 === "USED" ? '<span class="text-amber-700 font-extrabold">USED</span>' : '<span class="text-emerald-700 font-extrabold">PERMITTED</span>');
+
+      const qrVisualHtml = buildCrispSvgQr(p.passId, p.qrUrl);
 
       return `
         <div class="bg-[#fffdf9] border-2 border-[#d4af37] rounded-2xl overflow-hidden shadow-sm max-w-md mx-auto">
@@ -808,8 +844,7 @@
             <div class="border-t-2 border-dashed border-slate-200 my-4"></div>
 
             <div class="text-center">
-              <img src="${escapeHtml(p.qrUrl)}" alt="QR ${escapeHtml(p.passId)}"
-                   class="w-44 h-44 mx-auto border-4 border-white rounded-xl shadow" />
+              ${qrVisualHtml}
               <div class="mt-2 text-sm font-extrabold tracking-wider text-slate-900">
                 PASS ID: ${escapeHtml(p.passId)}
               </div>
@@ -851,7 +886,7 @@
           extraNames: document.getElementById("spotExtraNames").value.trim()
         });
 
-        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 12000);
         const data = await res.json();
 
         if (data.unauthorized) {
@@ -883,7 +918,7 @@
           alert(data.message || "Could not issue spot pass. Please retry.");
         }
       } catch (err) {
-        alert("Network error while issuing spot pass.");
+        alert("Network timeout while issuing spot pass. Please retry.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Generate Instant Spot QR Pass(es)";
