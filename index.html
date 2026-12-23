@@ -3,70 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kathgola Music Festival - 2027 | Official Gate &amp; Pass Portal</title>
+  <title>Kathgola Music Festival - 2027 | Gate &amp; Spot Desk Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </noscript>
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .font-heritage {
-      font-family: 'Cinzel', Georgia, serif;
-    }
-    .royal-header {
-      background: linear-gradient(135deg, #3b091b 0%, #5c162e 55%, #4a0e23 100%);
-      border-bottom: 4px solid #d4af37;
-    }
-    #qr-reader {
-      border: none !important;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #0f172a;
-    }
-    #qr-reader video {
-      border-radius: 14px;
-      object-fit: cover !important;
-    }
-    #qr-reader__dashboard_section_csr span,
-    #qr-reader__dashboard_section_swaplink {
-      display: none !important;
-    }
-    .svg-qr-box svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    @keyframes pulseSuccess {
-      0% { transform: scale(0.98); }
-      100% { transform: scale(1); }
-    }
-    .animate-result {
-      animation: pulseSuccess 0.2s ease-out;
-    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .font-heritage { font-family: 'Cinzel', Georgia, serif; }
+    #qrReader video { border-radius: 14px !important; object-fit: cover !important; }
+    #qrReader img[alt="Info icon"] { display: none !important; }
+    .qr-svg-wrap svg { width: 100% !important; height: 100% !important; display: block; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-slate-100 min-h-screen text-slate-900 pb-10">
 
-  <!-- FULL-SYSTEM SERVER-VERIFIED SECURITY LOCK SCREEN -->
-  <div id="authLockOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-[#2a0613] via-[#4a0e23] to-[#1e050e] flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-[#d4af37] overflow-hidden">
-      <div class="bg-[#5c162e] px-6 py-6 text-center border-b-2 border-[#d4af37]">
-        <span class="inline-block bg-amber-400/20 border border-amber-400/60 text-amber-300 text-[10px] font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full">
-          Authorized Access Only
-        </span>
-        <h1 class="font-heritage text-xl font-extrabold text-amber-300 mt-2">
-          KATHGOLA MUSIC FESTIVAL - 2027
-        </h1>
-        <p class="text-xs text-rose-100/90 mt-1">
-          Jointly Organized by: Sripat Singh College &amp; Rani Dhanya Kumari College
-        </p>
+  <!-- SECURITY LOCK MODAL (Password verified ONLY on Apps Script server) -->
+  <div id="authModal" class="fixed inset-0 z-50 bg-[#2b0915]/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-[#d4af37]/50 overflow-hidden">
+      <div class="bg-[#5c162e] px-6 py-5 text-center border-b-2 border-[#d4af37]">
+        <p class="text-[10px] font-bold tracking-[0.22em] text-[#fde047] uppercase">Official Staff Access</p>
+        <h1 class="font-heritage text-xl font-extrabold text-white mt-1">Kathgola Music Festival</h1>
+        <p class="text-[11px] text-amber-100/90 mt-0.5">2027 • Gate &amp; Spot Desk Portal</p>
       </div>
 
       <div class="p-6">
@@ -103,369 +70,319 @@
     </div>
   </div>
 
-  <!-- PROTECTED PORTAL CONTENT -->
-  <div id="protectedPortal" class="hidden min-h-screen flex flex-col">
+  <!-- MAIN PORTAL APP -->
+  <div id="mainApp" class="hidden max-w-lg mx-auto">
 
-    <!-- ROYAL HERITAGE HEADER -->
-    <header class="royal-header text-white shadow-lg">
-      <div class="max-w-4xl mx-auto px-4 py-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="inline-flex items-center gap-1.5 bg-amber-400/15 border border-amber-400/50 text-amber-300 text-[10px] font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-full">
-              <span>Entry By Card Only</span>
-            </div>
-            <h1 class="font-heritage text-lg sm:text-2xl font-extrabold text-amber-300 tracking-wide mt-1">
-              KATHGOLA MUSIC FESTIVAL - 2027
-            </h1>
-            <p class="text-xs sm:text-sm text-rose-100/90 font-medium">
-              Jointly Organized by: Sripat Singh College &amp; Rani Dhanya Kumari College
-            </p>
-            <p class="text-[11px] text-rose-200/80 mt-0.5">
-              Venue: <strong class="text-white">Kathgola Garden</strong> &bull; <strong class="text-white">9th &amp; 10th January, 2027</strong>
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <a href="https://drive.google.com/file/d/1jFDPiYsSqbKZHnSeGMkUWbEAPAJ41hIZ/view" target="_blank" rel="noopener"
-               class="text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3 py-1.5 rounded-lg transition">
-              Program
-            </a>
-            <a href="https://drive.google.com/file/d/1EUh9ef6ZkAKRPVpNz-b-q371-RGPZpPD/view" target="_blank" rel="noopener"
-               class="text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 px-3 py-1.5 rounded-lg transition">
-              Brochure
-            </a>
-            <button onclick="lockPortal()" title="Lock Portal"
-                    class="text-xs font-bold bg-rose-950/80 hover:bg-rose-900 border border-rose-400/40 text-rose-200 px-3 py-1.5 rounded-lg transition">
-              Lock
-            </button>
-          </div>
+    <!-- Header -->
+    <header class="bg-[#5c162e] text-white px-4 pt-4 pb-5 border-b-4 border-[#d4af37] shadow-lg rounded-b-3xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[10px] tracking-[0.2em] uppercase text-[#fde047] font-bold">9th &amp; 10th January, 2027</p>
+          <h1 class="font-heritage text-lg font-extrabold leading-tight">Kathgola Music Festival</h1>
+          <p class="text-[11px] text-amber-100/90 mt-0.5">Sripat Singh College &amp; Rani Dhanya Kumari College</p>
         </div>
+        <button onclick="handleLogout()" title="Lock Portal"
+                class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-white/20 shrink-0 transition">
+          Lock
+        </button>
+      </div>
 
-        <!-- GLOBAL LIVE ATTENDANCE COUNTER BAR -->
-        <div class="mt-4 bg-black/25 border border-amber-400/30 rounded-xl p-3">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              Live Gate &amp; Capacity Counter
-            </span>
-            <button onclick="fetchLiveStats(true)" id="btnRefreshStats"
-                    class="text-[11px] font-semibold text-rose-100 hover:text-amber-300 underline">
-              Refresh
-            </button>
-          </div>
-          <div class="grid grid-cols-4 gap-2 text-center">
-            <div class="bg-white/10 rounded-lg py-2 px-1">
-              <div id="statIssued" class="text-base sm:text-xl font-extrabold text-white">--</div>
-              <div class="text-[10px] text-rose-200 uppercase font-semibold">Issued</div>
-            </div>
-            <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-lg py-2 px-1">
-              <div id="statEntered" class="text-base sm:text-xl font-extrabold text-emerald-300">--</div>
-              <div class="text-[10px] text-emerald-200 uppercase font-semibold">Entered</div>
-            </div>
-            <div class="bg-white/10 rounded-lg py-2 px-1">
-              <div id="stat9th" class="text-base sm:text-xl font-extrabold text-amber-300">--</div>
-              <div class="text-[10px] text-rose-200 uppercase font-semibold">9th Eve</div>
-            </div>
-            <div class="bg-white/10 rounded-lg py-2 px-1">
-              <div id="stat10th" class="text-base sm:text-xl font-extrabold text-amber-300">--</div>
-              <div class="text-[10px] text-rose-200 uppercase font-semibold">10th Morn</div>
-            </div>
-          </div>
+      <!-- Global Live Counter -->
+      <div class="grid grid-cols-4 gap-2 mt-4">
+        <div class="bg-white/10 rounded-xl p-2 text-center border border-white/15">
+          <div id="statIssued" class="text-lg font-extrabold text-[#fde047] leading-none">—</div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-100 mt-1">Issued</div>
         </div>
+        <div class="bg-white/10 rounded-xl p-2 text-center border border-white/15">
+          <div id="statEntered" class="text-lg font-extrabold text-emerald-300 leading-none">—</div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-100 mt-1">Entered</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-2 text-center border border-white/15">
+          <div id="statEve9" class="text-lg font-extrabold text-white leading-none">—</div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-100 mt-1">9th In</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-2 text-center border border-white/15">
+          <div id="statMorn10" class="text-lg font-extrabold text-white leading-none">—</div>
+          <div class="text-[9px] uppercase tracking-wider text-amber-100 mt-1">10th In</div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-[10px] text-amber-100/80 mt-2 px-0.5">
+        <span id="statsUpdatedAt">Syncing live stats...</span>
+        <button onclick="refreshLiveStats(true)" class="underline font-semibold hover:text-white">Refresh</button>
       </div>
     </header>
 
-    <!-- NAVIGATION TABS -->
-    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-      <div class="max-w-4xl mx-auto px-3 grid grid-cols-3 gap-1.5 py-2">
-        <button onclick="switchTab('scanner')" id="tab-scanner"
-                class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-[#5c162e] text-white shadow-sm transition">
-          Gate QR Scanner
-        </button>
-        <button onclick="switchTab('lookup')" id="tab-lookup"
-                class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          Find Pass
-        </button>
-        <button onclick="switchTab('spot')" id="tab-spot"
-                class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          Spot Desk
-        </button>
-      </div>
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-3 gap-2 px-3 mt-4">
+      <button id="tabBtnScanner" onclick="switchTab('scanner')"
+              class="py-2.5 rounded-2xl text-xs font-extrabold bg-[#5c162e] text-white shadow transition">
+        QR Scanner
+      </button>
+      <button id="tabBtnLookup" onclick="switchTab('lookup')"
+              class="py-2.5 rounded-2xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 transition">
+        Find Pass
+      </button>
+      <button id="tabBtnSpot" onclick="switchTab('spot')"
+              class="py-2.5 rounded-2xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 transition">
+        Spot Desk
+      </button>
     </nav>
 
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
-
-      <!-- VIEW 1: MULTI-LANE GATE QR SCANNER -->
-      <section id="view-scanner" class="space-y-4">
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Active Gate / Lane
-              </label>
-              <select id="gateLaneSelect" onchange="saveGatePrefs()"
-                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#5c162e]">
-                <option value="Main Gate - Lane 1">Main Gate - Lane 1</option>
-                <option value="Main Gate - Lane 2">Main Gate - Lane 2</option>
-                <option value="Main Gate - Lane 3">Main Gate - Lane 3</option>
-                <option value="VIP &amp; Artist Gate">VIP &amp; Artist Gate</option>
-                <option value="Garden North Gate">Garden North Gate</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Session Verification Mode
-              </label>
-              <select id="sessionModeSelect" onchange="saveGatePrefs()"
-                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#5c162e]">
-                <option value="AUTO">AUTO (Detect Date Automatically)</option>
-                <option value="9TH_EVE">9th Jan Evening (6 PM Onwards)</option>
-                <option value="10TH_MORN">10th Jan Morning (7 AM Onwards)</option>
-              </select>
-            </div>
+    <!-- TAB 1: LIVE QR SCANNER -->
+    <section id="tabScanner" class="px-3 mt-3 space-y-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gate / Lane</label>
+            <select id="gateLaneSelect" onchange="saveLanePreference()"
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none focus:border-[#5c162e]">
+              <option value="Main Gate - Lane 1">Main Gate - Lane 1</option>
+              <option value="Main Gate - Lane 2">Main Gate - Lane 2</option>
+              <option value="Main Gate - Lane 3">Main Gate - Lane 3</option>
+              <option value="VIP & Artist Gate">VIP &amp; Artist Gate</option>
+              <option value="Garden North Gate">Garden North Gate</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Session Mode</label>
+            <select id="sessionModeSelect"
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none focus:border-[#5c162e]">
+              <option value="AUTO">AUTO (Date Based)</option>
+              <option value="9TH_EVE">9th Jan Evening</option>
+              <option value="10TH_MORN">10th Jan Morning</option>
+            </select>
           </div>
         </div>
 
-        <!-- Verification Result Alert Box -->
-        <div id="scanResultBox" class="hidden rounded-2xl p-5 shadow-md border-2 animate-result">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <span id="resBadge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5"></span>
-              <h2 id="resTitle" class="text-xl sm:text-2xl font-extrabold leading-tight"></h2>
-              <p id="resSubtitle" class="text-sm font-semibold mt-1 opacity-90"></p>
-            </div>
-            <button onclick="dismissResult()" class="text-xs font-bold underline opacity-75 hover:opacity-100">
-              Clear
-            </button>
-          </div>
+        <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 font-medium">
+          Event days: select <strong>9th Jan Evening</strong> or <strong>10th Jan Morning</strong> manually (prevents midnight switch).
+        </p>
+
+        <div id="qrReader" class="w-full rounded-2xl overflow-hidden bg-slate-900 min-h-[16px]"></div>
+
+        <div class="flex gap-2">
+          <button id="btnStartCam" onclick="startCameraScanner()"
+                  class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-3 rounded-xl shadow transition">
+            Start Camera
+          </button>
+          <button id="btnStopCam" onclick="stopCameraScanner()"
+                  class="hidden flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold py-3 rounded-xl shadow transition">
+            Stop Camera
+          </button>
         </div>
 
-        <!-- Camera Scanner Card -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">Camera QR Scanner</h2>
-              <p class="text-xs text-slate-500">Point rear camera at guest's digital pass QR code</p>
-            </div>
-            <div class="flex gap-2">
-              <button id="btnStartCam" onclick="startCameraScanner()"
-                      class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
-                Start Camera
-              </button>
-              <button id="btnStopCam" onclick="stopCameraScanner()"
-                      class="hidden bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
-                Stop
-              </button>
-            </div>
-          </div>
-
-          <div id="qr-reader" class="w-full max-w-md mx-auto"></div>
-          <div id="camStatusText" class="text-center text-xs font-medium text-slate-500 mt-2.5">
-            Tap <strong class="text-emerald-700">Start Camera</strong> to begin scanning passes.
-          </div>
+        <!-- Scan Result Card -->
+        <div id="scanResultBox" class="hidden rounded-2xl p-4 text-center border-2 transition">
+          <div id="scanResultBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-1.5"></div>
+          <div id="scanResultTitle" class="text-base font-extrabold leading-snug"></div>
+          <div id="scanResultSub" class="text-xs font-medium mt-1"></div>
         </div>
 
         <!-- Manual Pass ID Verification -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
-            Manual Pass ID Verification (If Screen Is Dim/Damaged)
-          </label>
-          <form onsubmit="handleManualVerify(event)" class="flex gap-2">
-            <input type="text" id="manualPassInput" placeholder="e.g. KMF-D91609-01 or D91609-01"
-                   class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase tracking-wider focus:outline-none focus:border-[#5c162e]" required />
-            <button type="submit" id="btnManualVerify"
-                    class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition">
-              Verify
-            </button>
-          </form>
-        </div>
+        <form onsubmit="handleManualVerify(event)" class="flex gap-2 pt-1 border-t border-slate-100">
+          <input type="text" id="manualTicketInput" placeholder="Manual ID (e.g. KMF-TEST-01)"
+                 class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold uppercase focus:outline-none focus:border-[#5c162e]" />
+          <button type="submit" id="btnManualVerify"
+                  class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0 transition">
+            Verify
+          </button>
+        </form>
+      </div>
+    </section>
 
-        <!-- Recent Scans Log -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <div class="flex items-center justify-between mb-2.5">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-              Recent Scans on This Device
-            </h3>
-            <span id="scanCountBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 scans</span>
+    <!-- TAB 2: FIND PASS (INSTANT OFFLINE SVG QR) -->
+    <section id="tabLookup" class="hidden px-3 mt-3 space-y-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
+        <form onsubmit="handlePassLookup(event)" class="flex gap-2">
+          <input type="text" id="lookupQueryInput" placeholder="Email, 10-digit Phone, Pass ID, or Booking ID"
+                 class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5c162e]" required />
+          <button type="submit" id="btnLookup"
+                  class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0 transition">
+            Search
+          </button>
+        </form>
+        <div id="lookupSummary" class="hidden mt-3 text-[11px] font-bold text-slate-700 bg-slate-100 rounded-xl px-3 py-2 text-center"></div>
+        <div id="lookupResults" class="mt-3 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WALK-IN SPOT DESK (MAX 5 GUESTS) -->
+    <section id="tabSpot" class="hidden px-3 mt-3 space-y-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
+        <h2 class="text-sm font-extrabold text-[#5c162e] mb-3">Walk-In Spot Registration Desk (Up to 5 Guests)</h2>
+        <form onsubmit="handleSpotSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Primary Guest Full Name *</label>
+            <input type="text" id="spotName" required placeholder="e.g. Sourav Das"
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5c162e]" />
           </div>
-          <div id="recentScansList" class="divide-y divide-slate-100 text-xs">
-            <p class="text-slate-400 py-3 text-center">No passes scanned yet in this session.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- VIEW 2: PASS REGISTRY LOOKUP -->
-      <section id="view-lookup" class="hidden space-y-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-            Helpdesk Lookup
-          </span>
-          <h2 class="text-lg font-extrabold text-slate-900 mt-1">Retrieve Digital QR Entry Pass</h2>
-          <p class="text-xs text-slate-600 mt-1">
-            Enter registered <strong>Email Address</strong> or <strong>10-digit Phone Number</strong> to retrieve and display guest pass(es).
-          </p>
-
-          <form onsubmit="handlePassLookup(event)" class="mt-4 flex flex-col sm:flex-row gap-2.5">
-            <input type="text" id="lookupQueryInput" placeholder="Enter registered email or phone number..."
-                   class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-[#5c162e]" required />
-            <button type="submit" id="btnLookup"
-                    class="bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-bold px-6 py-3 rounded-xl shadow-sm transition">
-              Find Passes
-            </button>
-          </form>
-        </div>
-
-        <div id="lookupResultsContainer" class="space-y-3"></div>
-      </section>
-
-      <!-- VIEW 3: WALK-IN SPOT REGISTRATION DESK -->
-      <section id="view-spot" class="hidden space-y-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Walk-In Spot Registration Desk</h2>
-              <p class="text-xs text-slate-500">Logs to <strong>Spot_Registrations</strong> &amp; <strong>Issued_Passes</strong> with Email Status</p>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Phone Number *</label>
+              <input type="tel" id="spotPhone" required placeholder="10-digit number"
+                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5c162e]" />
             </div>
-            <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Authorized</span>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Guests (1–5)</label>
+              <select id="spotGuests" onchange="toggleExtraGuestsField()"
+                      class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-[#5c162e]">
+                <option value="1">1 Guest</option>
+                <option value="2">2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="5">5 Guests</option>
+              </select>
+            </div>
+          </div>
+          <div id="spotExtraWrap" class="hidden">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Accompanying Names (comma separated)</label>
+            <input type="text" id="spotExtraNames" placeholder="e.g. Rina Das, Amit Das"
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5c162e]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Email (Optional — for pass copy)</label>
+            <input type="email" id="spotEmail" placeholder="guest@email.com"
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5c162e]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Session *</label>
+            <select id="spotSession"
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-[#5c162e]">
+              <option value="BOTH">Both Sessions (9th Eve &amp; 10th Morn)</option>
+              <option value="9TH_EVE">9th Jan Evening Only</option>
+              <option value="10TH_MORN">10th Jan Morning Only</option>
+            </select>
           </div>
 
-          <form onsubmit="handleSpotIssuance(event)" class="space-y-3.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Primary Guest Full Name *</label>
-                <input type="text" id="spotName" required placeholder="e.g. Debashis Mukherjee"
-                       class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
-                <input type="tel" id="spotPhone" required placeholder="e.g. +91 98300XXXXX"
-                       class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
-              </div>
-            </div>
+          <button type="submit" id="btnSpotSubmit"
+                  class="w-full bg-[#5c162e] hover:bg-[#4a0e23] text-white text-xs font-extrabold py-3 rounded-xl shadow transition">
+            Generate Walk-In QR Pass(es)
+          </button>
+        </form>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Email (Sends QR Pass)</label>
-                <input type="email" id="spotEmail" placeholder="guest@email.com"
-                       class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Permitted Session *</label>
-                <select id="spotSession"
-                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
-                  <option value="BOTH">Both Sessions (9th &amp; 10th)</option>
-                  <option value="9TH_EVE">9th Jan Evening Only</option>
-                  <option value="10TH_MORN">10th Jan Morning Only</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Total Guests (1–5) *</label>
-                <select id="spotGuests" onchange="toggleSpotExtraNames()"
-                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
-                  <option value="1">1 Guest (Alone)</option>
-                  <option value="2">2 Guests</option>
-                  <option value="3">3 Guests</option>
-                  <option value="4">4 Guests</option>
-                  <option value="5">5 Guests</option>
-                </select>
-              </div>
-            </div>
+        <div id="spotResultBox" class="mt-4 space-y-3"></div>
+      </div>
+    </section>
 
-            <div id="spotExtraNamesBox" class="hidden">
-              <label class="block text-xs font-bold text-slate-700 mb-1">
-                Accompanying Guests' Names (Comma-separated for Guests 2–5)
-              </label>
-              <input type="text" id="spotExtraNames" placeholder="e.g. Rina Mukherjee, Aarav Mukherjee"
-                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
-            </div>
-
-            <button type="submit" id="btnSpotIssue"
-                    class="w-full bg-[#5c162e] hover:bg-[#4a0e23] text-white text-sm font-extrabold py-3 rounded-xl shadow-md transition">
-              Generate Instant Spot QR Pass(es)
-            </button>
-          </form>
-        </div>
-
-        <div id="spotIssuedResults" class="space-y-3"></div>
-      </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
-      <p class="font-semibold text-slate-700">Supported by: Doogar Family Foundation &amp; Kathgola Garden Estate</p>
-      <p class="mt-1 text-[11px] text-slate-500">Designed &amp; Developed by <strong class="text-[#5c162e]">Code Hack with Sorif</strong></p>
+    <footer class="text-center text-[10px] text-slate-400 mt-6 px-4">
+      Designed &amp; Developed by <strong class="text-slate-600">Code Hack with Sorif</strong>
     </footer>
   </div>
 
-  <!-- APPLICATION LOGIC -->
   <script>
+    // Verify this matches Apps Script > Deploy > Manage deployments URL
     const API_URL = "https://script.google.com/macros/s/AKfycbyIEdw84kS0huB3_l9_1-7fsfkHNIOE74VZxJ7Ds9mtNZoRi1snn3hhaA15SrBUNcooqg/exec";
 
-    let staffAuthToken = "";
-    let html5QrCode = null;
-    let isScanning = false;
+    const SESSION_KEY = "kmf_session_token";
+    const LANE_KEY = "kmf_selected_lane";
+
+    let sessionToken = sessionStorage.getItem(SESSION_KEY) || "";
+    let html5Qr = null;
+    let isCameraRunning = false;
     let isVerifying = false;
-    let lastScannedCode = "";
-    let lastScannedTime = 0;
+    let isSubmittingSpot = false;
     let statsTimer = null;
+    let lastScannedCode = "";
+    let lastScannedAt = 0;
     let sharedAudioCtx = null;
-    const recentScans = [];
 
+    // Init on load
     window.addEventListener("DOMContentLoaded", () => {
-      const savedLane = localStorage.getItem("kmf_gate_lane");
-      const savedSession = localStorage.getItem("kmf_session_mode");
-      if (savedLane) document.getElementById("gateLaneSelect").value = savedLane;
-      if (savedSession) document.getElementById("sessionModeSelect").value = savedSession;
-
-      const savedAuth = sessionStorage.getItem("kmf_staff_auth");
-      if (savedAuth) {
-        staffAuthToken = savedAuth;
-        revealPortal();
+      const savedLane = localStorage.getItem(LANE_KEY);
+      if (savedLane) {
+        const sel = document.getElementById("gateLaneSelect");
+        if (Array.from(sel.options).some(o => o.value === savedLane)) sel.value = savedLane;
+      }
+      if (sessionToken) {
+        showMainPortal();
       }
     });
 
-    async function fetchWithTimeout(url, timeoutMs = 8500) {
+    function saveLanePreference() {
+      localStorage.setItem(LANE_KEY, document.getElementById("gateLaneSelect").value);
+    }
+
+    // Timeout-safe API helper (8s default so slow mobile net never hangs)
+    async function apiGet(paramsObj, timeoutMs = 8000) {
+      const url = new URL(API_URL);
+      Object.entries(paramsObj).forEach(([k, v]) => url.searchParams.set(k, String(v ?? "")));
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        return await fetch(url, { signal: controller.signal });
+        const res = await fetch(url.toString(), { method: "GET", signal: controller.signal });
+        return await res.json();
       } finally {
         clearTimeout(timer);
       }
     }
 
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function buildCrispSvgQr(text) {
+      try {
+        if (typeof qrcode === "function") {
+          const qr = qrcode(0, "M");
+          qr.addData(String(text || ""));
+          qr.make();
+          return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        }
+      } catch (e) {}
+      return `<div class="p-3 text-center text-[11px] font-bold text-slate-600 bg-slate-100 rounded-lg border border-slate-300">ID: ${escapeHtml(text)}</div>`;
+    }
+
+    function playTone(kind) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(sharedAudioCtx.destination);
+        if (kind === "ok") {
+          osc.type = "sine"; osc.frequency.value = 880; gain.gain.value = 0.14;
+          osc.start(); osc.stop(sharedAudioCtx.currentTime + 0.16);
+        } else if (kind === "warn") {
+          osc.type = "triangle"; osc.frequency.value = 560; gain.gain.value = 0.12;
+          osc.start(); osc.stop(sharedAudioCtx.currentTime + 0.22);
+        } else {
+          osc.type = "sawtooth"; osc.frequency.value = 220; gain.gain.value = 0.16;
+          osc.start(); osc.stop(sharedAudioCtx.currentTime + 0.30);
+        }
+      } catch (e) {}
+    }
+
+    // AUTH
     async function handleSystemUnlock(e) {
       e.preventDefault();
-      const pwdInput = document.getElementById("systemPasswordInput");
+      const input = document.getElementById("systemPasswordInput");
       const errBox = document.getElementById("authErrorMsg");
       const btn = document.getElementById("btnUnlockSystem");
-      const password = pwdInput.value.trim();
-
-      if (!password) return;
       errBox.classList.add("hidden");
       btn.disabled = true;
-      btn.textContent = "Verifying Security Password...";
+      btn.textContent = "Verifying...";
 
       try {
-        const params = new URLSearchParams({ action: "login", password });
-        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 9000);
-        const data = await res.json();
-
-        if (data.authenticated) {
-          staffAuthToken = password;
-          sessionStorage.setItem("kmf_staff_auth", password);
-          pwdInput.value = "";
-          revealPortal();
+        const data = await apiGet({ action: "login", password: input.value.trim() }, 10000);
+        if (data && data.authenticated && data.token) {
+          sessionToken = data.token;
+          sessionStorage.setItem(SESSION_KEY, sessionToken);
+          input.value = "";
+          showMainPortal();
         } else {
-          errBox.textContent = "Access Denied: Incorrect Security Password.";
+          errBox.textContent = (data && data.message) ? data.message : "Invalid password.";
           errBox.classList.remove("hidden");
         }
       } catch (err) {
-        errBox.textContent = "Network timeout or connection error. Check internet and retry.";
+        errBox.textContent = "Network error / timeout. Please check connection and retry.";
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -473,464 +390,327 @@
       }
     }
 
-    function revealPortal() {
-      document.getElementById("authLockOverlay").classList.add("hidden");
-      document.getElementById("protectedPortal").classList.remove("hidden");
-      fetchLiveStats(false);
+    function showMainPortal() {
+      document.getElementById("authModal").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      refreshLiveStats(false);
       if (statsTimer) clearInterval(statsTimer);
       statsTimer = setInterval(() => {
-        if (!document.hidden) fetchLiveStats(false);
+        if (!isVerifying && document.visibilityState === "visible" && sessionToken) {
+          refreshLiveStats(false);
+        }
       }, 30000);
     }
 
-    async function lockPortal() {
-      await stopCameraScanner();
-      staffAuthToken = "";
-      sessionStorage.removeItem("kmf_staff_auth");
-      if (statsTimer) clearInterval(statsTimer);
-      document.getElementById("protectedPortal").classList.add("hidden");
-      document.getElementById("authLockOverlay").classList.remove("hidden");
-    }
-
-    function saveGatePrefs() {
-      localStorage.setItem("kmf_gate_lane", document.getElementById("gateLaneSelect").value);
-      localStorage.setItem("kmf_session_mode", document.getElementById("sessionModeSelect").value);
-    }
-
-    async function switchTab(tabName) {
-      if (tabName !== "scanner" && isScanning) {
-        await stopCameraScanner();
+    function forceLockWithMessage(msg) {
+      stopCameraScanner();
+      if (statsTimer) { clearInterval(statsTimer); statsTimer = null; }
+      sessionToken = "";
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("authModal").classList.remove("hidden");
+      if (msg) {
+        const errBox = document.getElementById("authErrorMsg");
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
       }
-      ["scanner", "lookup", "spot"].forEach(name => {
-        const view = document.getElementById("view-" + name);
-        const btn = document.getElementById("tab-" + name);
-        if (name === tabName) {
-          view.classList.remove("hidden");
-          btn.className = "tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-[#5c162e] text-white shadow-sm transition";
+    }
+
+    async function handleLogout() {
+      const oldTok = sessionToken;
+      forceLockWithMessage("");
+      if (oldTok) {
+        try { await apiGet({ action: "logout", token: oldTok }, 4000); } catch (e) {}
+      }
+    }
+
+    // LIVE STATS
+    async function refreshLiveStats(manual) {
+      if (!sessionToken) return;
+      try {
+        const data = await apiGet({ action: "stats", token: sessionToken }, 8000);
+        if (data && data.unauthorized) return forceLockWithMessage(data.message);
+        if (typeof data.totalIssued === "number") {
+          document.getElementById("statIssued").textContent = data.totalIssued;
+          document.getElementById("statEntered").textContent = data.totalEntered;
+          document.getElementById("statEve9").textContent = data.eve9Entered;
+          document.getElementById("statMorn10").textContent = data.morn10Entered;
+          const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          document.getElementById("statsUpdatedAt").textContent = "Live synced at " + t;
+        }
+      } catch (e) {
+        if (manual) document.getElementById("statsUpdatedAt").textContent = "Sync delayed — retry shortly";
+      }
+    }
+
+    // TABS
+    function switchTab(name) {
+      if (name !== "scanner") stopCameraScanner();
+      ["scanner", "lookup", "spot"].forEach(t => {
+        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== name);
+        const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === name) {
+          btn.className = "py-2.5 rounded-2xl text-xs font-extrabold bg-[#5c162e] text-white shadow transition";
         } else {
-          view.classList.add("hidden");
-          btn.className = "tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+          btn.className = "py-2.5 rounded-2xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 transition";
         }
       });
     }
 
-    async function fetchLiveStats(manual) {
-      if (!staffAuthToken) return;
-      const btn = document.getElementById("btnRefreshStats");
-      if (manual) btn.textContent = "Updating...";
-      try {
-        const params = new URLSearchParams({ action: "stats", auth: staffAuthToken });
-        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 8000);
-        const data = await res.json();
-        if (data.unauthorized) {
-          lockPortal();
-          return;
-        }
-        updateStatsUI(data);
-      } catch (err) {
-        console.error("Stats fetch error:", err);
-      } finally {
-        if (manual) btn.textContent = "Refresh";
-      }
-    }
-
-    function updateStatsUI(stats) {
-      if (!stats) return;
-      document.getElementById("statIssued").textContent = stats.totalIssued ?? "--";
-      document.getElementById("statEntered").textContent = stats.totalEntered ?? "--";
-      document.getElementById("stat9th").textContent = stats.eve9Entered ?? "--";
-      document.getElementById("stat10th").textContent = stats.morn10Entered ?? "--";
-    }
-
-    function playBeep(isValid) {
-      try {
-        if (navigator.vibrate) {
-          navigator.vibrate(isValid ? [100] : [160, 70, 160]);
-        }
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
-        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
-
-        const now = sharedAudioCtx.currentTime;
-        const osc = sharedAudioCtx.createOscillator();
-        const gain = sharedAudioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(sharedAudioCtx.destination);
-
-        if (isValid) {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(880, now);
-          osc.frequency.setValueAtTime(1174.66, now + 0.09);
-          gain.gain.setValueAtTime(0.22, now);
-          osc.start(now);
-          osc.stop(now + 0.2);
-        } else {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(220, now);
-          gain.gain.setValueAtTime(0.25, now);
-          osc.start(now);
-          osc.stop(now + 0.32);
-        }
-      } catch (e) {}
-    }
-
+    // CAMERA SCANNER
     async function startCameraScanner() {
-      if (isScanning) return;
-      const statusText = document.getElementById("camStatusText");
-      if (typeof Html5Qrcode === "undefined") {
-        statusText.innerHTML = '<span class="text-rose-600 font-bold">Scanner library loading... Tap Start Camera again in 1 second.</span>';
+      if (isCameraRunning) return;
+      if (typeof Html5Qrcode !== "function") {
+        showScanBanner("warn", "LOADING", "Camera engine still loading", "Please tap Start Camera again in 1 second.");
         return;
       }
-
-      statusText.textContent = "Starting rear camera...";
+      playTone("ok"); // unlocks audio on user gesture
       try {
-        html5QrCode = new Html5Qrcode("qr-reader", {
-          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-          verbose: false
+        html5Qr = new Html5Qrcode("qrReader", {
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
         });
-        await html5QrCode.start(
+        await html5Qr.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 230, height: 230 } },
-          onQrScanSuccess,
+          { fps: 12, qrbox: { width: 230, height: 230 } },
+          onQrDecoded,
           () => {}
         );
-        isScanning = true;
+        isCameraRunning = true;
         document.getElementById("btnStartCam").classList.add("hidden");
         document.getElementById("btnStopCam").classList.remove("hidden");
-        statusText.innerHTML = '<span class="text-emerald-700 font-bold">Camera Live — Ready to Scan</span>';
       } catch (err) {
-        statusText.innerHTML = '<span class="text-rose-600 font-bold">Camera access denied or unavailable. Use Manual Verification below.</span>';
+        showScanBanner("error", "CAMERA ERROR", "Could not start camera", "Check browser camera permission or use Manual ID.");
       }
     }
 
     async function stopCameraScanner() {
-      if (!html5QrCode || !isScanning) return;
+      if (!html5Qr || !isCameraRunning) return;
       try {
-        await html5QrCode.stop();
-        html5QrCode.clear();
+        await html5Qr.stop();
+        html5Qr.clear();
       } catch (e) {}
-      isScanning = false;
-      document.getElementById("btnStopCam").classList.add("hidden");
+      isCameraRunning = false;
       document.getElementById("btnStartCam").classList.remove("hidden");
-      document.getElementById("camStatusText").textContent = "Camera stopped.";
+      document.getElementById("btnStopCam").classList.add("hidden");
     }
 
-    function onQrScanSuccess(decodedText) {
-      const cleanCode = (decodedText || "").trim().toUpperCase();
+    function onQrDecoded(decodedText) {
+      const clean = String(decodedText || "").trim().toUpperCase();
       const now = Date.now();
-      if (!cleanCode || isVerifying) return;
-      if (cleanCode === lastScannedCode && (now - lastScannedTime) < 3000) return;
-
-      lastScannedCode = cleanCode;
-      lastScannedTime = now;
-      verifyTicketCode(cleanCode);
+      if (!clean || isVerifying) return;
+      if (clean === lastScannedCode && (now - lastScannedAt) < 2500) return;
+      lastScannedCode = clean;
+      lastScannedAt = now;
+      verifyTicketOnServer(clean, false);
     }
 
     function handleManualVerify(e) {
       e.preventDefault();
-      const input = document.getElementById("manualPassInput");
+      const input = document.getElementById("manualTicketInput");
       const code = input.value.trim().toUpperCase();
       if (!code || isVerifying) return;
-      verifyTicketCode(code);
+      verifyTicketOnServer(code, false);
       input.value = "";
     }
 
-    async function verifyTicketCode(code) {
+    async function verifyTicketOnServer(ticketCode, isRetry) {
       isVerifying = true;
       const lane = document.getElementById("gateLaneSelect").value;
       const session = document.getElementById("sessionModeSelect").value;
-      const btnManual = document.getElementById("btnManualVerify");
-      btnManual.disabled = true;
-      btnManual.textContent = "Checking...";
-
-      showResultBanner({
-        valid: null,
-        badge: "VERIFYING",
-        title: "Checking Pass: " + code,
-        subtitle: `${lane} • Please wait...`
-      });
+      showScanBanner("loading", "CHECKING", "Verifying " + ticketCode, lane + " • " + session);
 
       try {
-        const params = new URLSearchParams({
-          auth: staffAuthToken,
-          ticket: code,
+        const data = await apiGet({
+          token: sessionToken,
+          ticket: ticketCode,
           session: session,
           lane: lane
-        });
-        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 8500);
-        const data = await res.json();
+        }, 8000);
 
-        if (data.unauthorized) {
-          lockPortal();
-          return;
+        if (data && data.unauthorized) return forceLockWithMessage(data.message);
+        if (data && data.busy && !isRetry) {
+          isVerifying = false;
+          await new Promise(r => setTimeout(r, 450));
+          return verifyTicketOnServer(ticketCode, true);
         }
 
-        playBeep(Boolean(data.valid));
-        showResultBanner({
-          valid: Boolean(data.valid),
-          badge: data.reason || (data.valid ? "VERIFIED" : "DENIED"),
-          title: data.title || (data.valid ? "ENTRY PERMITTED" : "ENTRY DENIED"),
-          subtitle: data.subtitle || code
-        });
-
-        if (data.stats) updateStatsUI(data.stats);
-        addRecentScan(data, lane);
+        if (data && data.isTest) {
+          playTone("warn");
+          showScanBanner("warn", data.reason, data.title, data.subtitle);
+        } else if (data && data.valid) {
+          playTone("ok");
+          showScanBanner("ok", data.reason, data.title, data.subtitle);
+          refreshLiveStats(false);
+        } else {
+          playTone("error");
+          showScanBanner("error", (data && data.reason) || "DENIED", (data && data.title) || "Verification failed", (data && data.subtitle) || "");
+        }
       } catch (err) {
-        playBeep(false);
-        showResultBanner({
-          valid: false,
-          badge: "NETWORK TIMEOUT",
-          title: "Slow Connection — Retry Scan",
-          subtitle: "Check mobile data at gate and scan again."
-        });
+        playTone("warn");
+        showScanBanner("warn", "TIMEOUT", "Slow network — please retry", "No internet response within 8 seconds.");
       } finally {
         isVerifying = false;
-        btnManual.disabled = false;
-        btnManual.textContent = "Verify";
       }
     }
 
-    function showResultBanner({ valid, badge, title, subtitle }) {
+    function showScanBanner(kind, badgeText, titleText, subText) {
       const box = document.getElementById("scanResultBox");
-      const badgeEl = document.getElementById("resBadge");
-      const titleEl = document.getElementById("resTitle");
-      const subEl = document.getElementById("resSubtitle");
+      const badge = document.getElementById("scanResultBadge");
+      const title = document.getElementById("scanResultTitle");
+      const sub = document.getElementById("scanResultSub");
+      box.classList.remove("hidden");
 
-      box.classList.remove(
-        "hidden",
-        "bg-emerald-50", "border-emerald-500", "text-emerald-950",
-        "bg-rose-50", "border-rose-500", "text-rose-950",
-        "bg-amber-50", "border-amber-400", "text-amber-950"
-      );
-
-      if (valid === true) {
-        box.classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-950");
-        badgeEl.className = "inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5 bg-emerald-600 text-white";
-      } else if (valid === false) {
-        box.classList.add("bg-rose-50", "border-rose-500", "text-rose-950");
-        badgeEl.className = "inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5 bg-rose-600 text-white";
-      } else {
-        box.classList.add("bg-amber-50", "border-amber-400", "text-amber-950");
-        badgeEl.className = "inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5 bg-amber-500 text-white";
-      }
-
-      badgeEl.textContent = badge;
-      titleEl.textContent = title;
-      subEl.textContent = subtitle;
+      const styles = {
+        ok: ["bg-emerald-50 border-emerald-500 text-emerald-900", "bg-emerald-600 text-white"],
+        error: ["bg-rose-50 border-rose-500 text-rose-900", "bg-rose-600 text-white"],
+        warn: ["bg-amber-50 border-amber-500 text-amber-900", "bg-amber-600 text-white"],
+        loading: ["bg-slate-50 border-slate-300 text-slate-700", "bg-slate-500 text-white"]
+      };
+      const [boxCls, badgeCls] = styles[kind] || styles.loading;
+      box.className = "rounded-2xl p-4 text-center border-2 transition " + boxCls;
+      badge.className = "inline-block text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-1.5 " + badgeCls;
+      badge.textContent = badgeText || "";
+      title.textContent = titleText || "";
+      sub.textContent = subText || "";
     }
 
-    function dismissResult() {
-      document.getElementById("scanResultBox").classList.add("hidden");
+    // PASS RENDERER (SVG QR + Status Badges)
+    function statusBadgeHtml(label, st) {
+      const s = String(st || "NOT BOOKED").toUpperCase();
+      if (s === "ACTIVE") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${escapeHtml(label)}: ACTIVE</span>`;
+      if (s === "USED") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">${escapeHtml(label)}: USED</span>`;
+      if (s === "CANCELLED") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">${escapeHtml(label)}: CANCELLED</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">${escapeHtml(label)}: Not Booked</span>`;
     }
 
-    function addRecentScan(data, lane) {
-      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      recentScans.unshift({
-        valid: Boolean(data.valid),
-        guestName: data.guestName || "Unknown",
-        passId: data.passId || "",
-        reason: data.reason || "",
-        lane,
-        timeStr
-      });
-      if (recentScans.length > 10) recentScans.pop();
-
-      document.getElementById("scanCountBadge").textContent = `${recentScans.length} scans`;
-      const container = document.getElementById("recentScansList");
-      container.innerHTML = recentScans.map(item => `
-        <div class="py-2.5 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-extrabold text-slate-900">${escapeHtml(item.guestName)}</div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(item.passId)} &bull; ${escapeHtml(item.timeStr)}</div>
+    function renderPassCard(p) {
+      const isCancelled = p.status9 === "CANCELLED" && p.status10 === "CANCELLED";
+      const borderCls = isCancelled ? "border-rose-300 bg-rose-50/40" : "border-[#d4af37]/70 bg-[#fffdf7]";
+      const pendingNote = p.emailStatus === "QUOTA_PENDING"
+        ? `<div class="mt-2 text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-200 rounded-lg px-2 py-1">Pass Active! Email Queued (will arrive automatically after quota reset)</div>`
+        : "";
+      return `
+        <div class="rounded-2xl border-2 ${borderCls} p-3.5 text-center shadow-sm">
+          <div class="text-sm font-extrabold text-[#5c162e]">${escapeHtml(p.guestName)}</div>
+          <div class="text-[11px] font-mono font-bold text-slate-600 mt-0.5">${escapeHtml(p.passId)} • ${escapeHtml(p.bookingId)}</div>
+          <div class="qr-svg-wrap w-36 h-36 mx-auto my-2.5 bg-white p-1.5 rounded-xl border border-slate-200">${buildCrispSvgQr(p.passId)}</div>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${statusBadgeHtml("9th Eve", p.status9)}
+            ${statusBadgeHtml("10th Morn", p.status10)}
           </div>
-          <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${item.valid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-            ${escapeHtml(item.reason)}
-          </span>
-        </div>
-      `).join("");
+          ${pendingNote}
+        </div>`;
     }
 
+    // FIND PASS
     async function handlePassLookup(e) {
       e.preventDefault();
-      const query = document.getElementById("lookupQueryInput").value.trim();
-      if (!query) return;
-
+      const q = document.getElementById("lookupQueryInput").value.trim();
       const btn = document.getElementById("btnLookup");
-      const container = document.getElementById("lookupResultsContainer");
-      btn.disabled = true;
-      btn.textContent = "Searching...";
-      container.innerHTML = '<div class="text-center text-xs font-semibold text-slate-500 py-6">Searching festival registry...</div>';
+      const out = document.getElementById("lookupResults");
+      const sum = document.getElementById("lookupSummary");
+      if (!q) return;
+
+      btn.disabled = true; btn.textContent = "...";
+      out.innerHTML = `<p class="text-xs text-center text-slate-500 py-3">Searching registry...</p>`;
+      sum.classList.add("hidden");
 
       try {
-        const params = new URLSearchParams({ action: "lookup", auth: staffAuthToken, query });
-        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 9000);
-        const data = await res.json();
-
-        if (data.unauthorized) {
-          lockPortal();
+        const data = await apiGet({ action: "lookup", token: sessionToken, query: q }, 10000);
+        if (data && data.unauthorized) return forceLockWithMessage(data.message);
+        if (!data || !data.found || !Array.isArray(data.passes)) {
+          out.innerHTML = `<p class="text-xs text-center font-bold text-rose-600 bg-rose-50 rounded-xl p-3">${escapeHtml((data && data.message) || "No passes found.")}</p>`;
           return;
         }
-
-        if (!data.found || !data.passes || data.passes.length === 0) {
-          container.innerHTML = `
-            <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-xs font-semibold text-center">
-              ${escapeHtml(data.message || "No passes found for this Email or Phone Number.")}
-            </div>`;
-          return;
-        }
-
-        container.innerHTML = data.passes.map((p, idx) => renderPassCard(p, idx, data.passes.length)).join("");
+        let activeC = 0, usedC = 0, cancelC = 0;
+        data.passes.forEach(p => {
+          if (p.status9 === "CANCELLED" && p.status10 === "CANCELLED") cancelC++;
+          else if (p.status9 === "USED" || p.status10 === "USED") usedC++;
+          else if (p.status9 === "ACTIVE" || p.status10 === "ACTIVE") activeC++;
+        });
+        sum.textContent = `Found ${data.passes.length} pass(es) — ${activeC} Active • ${usedC} Used • ${cancelC} Cancelled`;
+        sum.classList.remove("hidden");
+        out.innerHTML = data.passes.map(renderPassCard).join("");
       } catch (err) {
-        container.innerHTML = `
-          <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-xs font-semibold text-center">
-            Connection timeout. Please check internet and try again.
-          </div>`;
+        out.innerHTML = `<p class="text-xs text-center font-bold text-amber-700 bg-amber-50 rounded-xl p-3">Network timeout. Please retry.</p>`;
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Find Passes";
+        btn.disabled = false; btn.textContent = "Search";
       }
     }
 
-    function buildCrispSvgQr(passId, fallbackUrl) {
-      try {
-        if (typeof qrcode !== "undefined") {
-          const qr = qrcode(0, "M");
-          qr.addData(passId);
-          qr.make();
-          const svgMarkup = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
-          return `<div class="svg-qr-box w-44 h-44 mx-auto bg-white p-2 border-2 border-slate-200 rounded-xl shadow">${svgMarkup}</div>`;
-        }
-      } catch (e) {}
-      return `<img src="${escapeHtml(fallbackUrl)}" alt="QR ${escapeHtml(passId)}" class="w-44 h-44 mx-auto border-4 border-white rounded-xl shadow" />`;
+    // SPOT DESK
+    function toggleExtraGuestsField() {
+      const n = parseInt(document.getElementById("spotGuests").value, 10) || 1;
+      document.getElementById("spotExtraWrap").classList.toggle("hidden", n <= 1);
     }
 
-    function renderPassCard(p, idx, total) {
-      const s9 = (p.status9 || (p.has9th ? "ACTIVE" : "NOT BOOKED")).toUpperCase();
-      const s10 = (p.status10 || (p.has10th ? "ACTIVE" : "NOT BOOKED")).toUpperCase();
-
-      const badge9 = s9 === "NOT BOOKED"
-        ? '<span class="text-rose-700 font-extrabold">NOT BOOKED</span>'
-        : (s9 === "USED" ? '<span class="text-amber-700 font-extrabold">USED</span>' : '<span class="text-emerald-700 font-extrabold">PERMITTED</span>');
-
-      const badge10 = s10 === "NOT BOOKED"
-        ? '<span class="text-rose-700 font-extrabold">NOT BOOKED</span>'
-        : (s10 === "USED" ? '<span class="text-amber-700 font-extrabold">USED</span>' : '<span class="text-emerald-700 font-extrabold">PERMITTED</span>');
-
-      const qrVisualHtml = buildCrispSvgQr(p.passId, p.qrUrl);
-
-      return `
-        <div class="bg-[#fffdf9] border-2 border-[#d4af37] rounded-2xl overflow-hidden shadow-sm max-w-md mx-auto">
-          <div class="bg-[#5c162e] px-4 py-2 text-white text-[11px] font-bold flex justify-between items-center">
-            <span>OFFICIAL ENTRY PASS</span>
-            <span class="text-amber-300">CARD ${idx + 1} OF ${total}</span>
-          </div>
-          <div class="p-4">
-            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Guest Name</div>
-            <div class="text-lg font-extrabold text-slate-900">${escapeHtml(p.guestName)}</div>
-            <div class="text-[11px] text-slate-500">Booking ID: <strong>${escapeHtml(p.bookingId)}</strong></div>
-
-            <div class="grid grid-cols-2 gap-2 mt-3 text-[11px]">
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                <div class="text-slate-500 font-bold">9TH JAN (EVENING)</div>
-                <div class="mt-0.5">${badge9}</div>
-              </div>
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                <div class="text-slate-500 font-bold">10TH JAN (MORNING)</div>
-                <div class="mt-0.5">${badge10}</div>
-              </div>
-            </div>
-
-            <div class="border-t-2 border-dashed border-slate-200 my-4"></div>
-
-            <div class="text-center">
-              ${qrVisualHtml}
-              <div class="mt-2 text-sm font-extrabold tracking-wider text-slate-900">
-                PASS ID: ${escapeHtml(p.passId)}
-              </div>
-              <p class="text-[11px] text-slate-500 mt-0.5">
-                Screenshot &amp; present at Kathgola Garden Gate
-              </p>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function toggleSpotExtraNames() {
-      const count = parseInt(document.getElementById("spotGuests").value, 10);
-      const box = document.getElementById("spotExtraNamesBox");
-      if (count > 1) box.classList.remove("hidden");
-      else box.classList.add("hidden");
-    }
-
-    async function handleSpotIssuance(e) {
+    async function handleSpotSubmit(e) {
       e.preventDefault();
-      const btn = document.getElementById("btnSpotIssue");
-      const out = document.getElementById("spotIssuedResults");
+      if (isSubmittingSpot) return;
 
-      btn.disabled = true;
-      btn.textContent = "Generating Passes & Logging to Sheet...";
+      const name = document.getElementById("spotName").value.trim();
+      const phone = document.getElementById("spotPhone").value.trim();
+      const digits = phone.replace(/\D/g, "");
+      const email = document.getElementById("spotEmail").value.trim();
+      const guests = document.getElementById("spotGuests").value;
+      const extraNames = document.getElementById("spotExtraNames").value.trim();
+      const session = document.getElementById("spotSession").value;
+      const lane = document.getElementById("gateLaneSelect").value;
+      const out = document.getElementById("spotResultBox");
+
+      if (digits.length < 10) {
+        out.innerHTML = `<p class="text-xs font-bold text-rose-600 bg-rose-50 rounded-xl p-3 text-center">Please enter a valid 10-digit phone number.</p>`;
+        return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        out.innerHTML = `<p class="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl p-3 text-center">Email format looks invalid. Fix it or leave email blank.</p>`;
+        return;
+      }
+
+      isSubmittingSpot = true;
+      const btn = document.getElementById("btnSpotSubmit");
+      btn.disabled = true; btn.textContent = "Generating Pass(es)...";
       out.innerHTML = "";
 
       try {
-        const params = new URLSearchParams({
+        const data = await apiGet({
           action: "spot",
-          auth: staffAuthToken,
-          lane: document.getElementById("gateLaneSelect").value,
-          name: document.getElementById("spotName").value.trim(),
-          phone: document.getElementById("spotPhone").value.trim(),
-          email: document.getElementById("spotEmail").value.trim(),
-          session: document.getElementById("spotSession").value,
-          guests: document.getElementById("spotGuests").value,
-          extraNames: document.getElementById("spotExtraNames").value.trim()
-        });
+          token: sessionToken,
+          name, phone, email, guests, extraNames, session, lane
+        }, 15000);
 
-        const res = await fetchWithTimeout(`${API_URL}?${params.toString()}`, 12000);
-        const data = await res.json();
-
-        if (data.unauthorized) {
-          lockPortal();
+        if (data && data.unauthorized) return forceLockWithMessage(data.message);
+        if (!data || !data.success) {
+          out.innerHTML = `<p class="text-xs font-bold text-rose-600 bg-rose-50 rounded-xl p-3 text-center">${escapeHtml((data && data.message) || "Could not create pass.")}</p>`;
           return;
         }
 
-        if (data.success && data.passes) {
-          const emailBadgeColor = data.emailStatus === "SENT"
-            ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-            : (data.emailStatus === "NO EMAIL ENTERED"
-                ? "bg-amber-100 text-amber-800 border-amber-300"
-                : "bg-rose-100 text-rose-800 border-rose-300");
+        const stColor = data.emailStatus === "SENT"
+          ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+          : (data.emailStatus === "QUOTA_PENDING" ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-slate-100 text-slate-700 border-slate-200");
+        const stLabel = data.emailStatus === "QUOTA_PENDING"
+          ? "Pass Active! Email Queued (will send after reset)"
+          : "Email Status: " + data.emailStatus;
 
-          out.innerHTML = `
-            <div class="bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl p-4 text-xs text-center space-y-1.5">
-              <div class="font-extrabold text-sm">Walk-In Booking Saved (${escapeHtml(data.bookingId)})</div>
-              <div class="text-slate-700">Logged to <strong>Spot_Registrations</strong> &amp; <strong>Issued_Passes</strong></div>
-              <div>
-                Email Status: <span class="inline-block font-extrabold px-2.5 py-0.5 rounded-full border ${emailBadgeColor}">${escapeHtml(data.emailStatus)}</span>
-              </div>
-            </div>
-          ` + data.passes.map((p, idx) => renderPassCard(p, idx, data.passes.length)).join("");
+        out.innerHTML =
+          `<div class="rounded-xl border ${stColor} px-3 py-2 text-center text-xs font-bold">
+            Booking ${escapeHtml(data.bookingId)} Created • ${escapeHtml(stLabel)}
+          </div>` +
+          (data.passes || []).map(p => renderPassCard({ ...p, emailStatus: data.emailStatus })).join("");
 
-          e.target.reset();
-          toggleSpotExtraNames();
-          fetchLiveStats(false);
-        } else {
-          alert(data.message || "Could not issue spot pass. Please retry.");
-        }
+        document.getElementById("spotName").value = "";
+        document.getElementById("spotPhone").value = "";
+        document.getElementById("spotEmail").value = "";
+        document.getElementById("spotExtraNames").value = "";
+        document.getElementById("spotGuests").value = "1";
+        toggleExtraGuestsField();
+        refreshLiveStats(false);
       } catch (err) {
-        alert("Network timeout while issuing spot pass. Please retry.");
+        out.innerHTML = `<p class="text-xs font-bold text-amber-700 bg-amber-50 rounded-xl p-3 text-center">Network timeout. Please check Find Pass before retrying (prevents duplicate booking).</p>`;
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Generate Instant Spot QR Pass(es)";
+        isSubmittingSpot = false;
+        btn.disabled = false; btn.textContent = "Generate Walk-In QR Pass(es)";
       }
-    }
-
-    function escapeHtml(str) {
-      return (str || "").toString()
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
   </script>
 </body>
