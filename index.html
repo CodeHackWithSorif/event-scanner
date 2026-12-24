@@ -306,6 +306,11 @@
         border-color: rgba(253, 224, 71, 0.65);
         color: #fef08a;
       }
+      .hero-pill.muted {
+        background: rgba(15, 23, 42, 0.4);
+        border-color: rgba(255, 255, 255, 0.22);
+        color: #cbd5e1;
+      }
 
       /* Embedded Dark Live Counter Panel */
       .stats-panel {
@@ -888,6 +893,15 @@
             rel="noopener"
             >Brochure</a
           >
+          <button
+            type="button"
+            id="soundToggleBtn"
+            class="hero-pill"
+            aria-label="Toggle beep sound"
+            title="Toggle Beep Sound"
+          >
+            &#128266; On
+          </button>
           <button type="button" id="lockBtn" class="hero-pill">Lock</button>
         </div>
 
@@ -1167,8 +1181,13 @@
       const API_URL = "https://script.google.com/macros/s/AKfycbyIEdw84kS0huB3_l9_1-7fsfkHNIOE74VZxJ7Ds9mtNZoRi1snn3hhaA15SrBUNcooqg/exec";
       const TOKEN_KEY = "KMF2027_SESSION_TOKEN";
       const LANE_KEY = "KMF2027_LAST_LANE";
+      const SOUND_KEY = "KMF2027_SOUND_ON";
 
-      let sessionToken = sessionStorage.getItem(TOKEN_KEY) || "";
+      let sessionToken = "";
+      try {
+        sessionToken = sessionStorage.getItem(TOKEN_KEY) || "";
+      } catch (_) {}
+
       let html5Qr = null;
       let camRunning = false;
       let verifyBusy = false;
@@ -1176,6 +1195,13 @@
       let lastScannedAt = 0;
       let recentScans = [];
       let pendingSpotReqId = "";
+
+      // Persistent mobile-safe Web Audio engine
+      let audioCtx = null;
+      let soundEnabled = true;
+      try {
+        soundEnabled = localStorage.getItem(SOUND_KEY) !== "0";
+      } catch (_) {}
 
       function $(id) {
         return document.getElementById(id);
@@ -1190,6 +1216,152 @@
           .replace(/'/g, "&#39;");
       }
 
+      // ================= SOUND / BEEP ENGINE (Mobile & Outdoor Gate Safe) =================
+      function getAudioCtx() {
+        try {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          if (!audioCtx || audioCtx.state === "closed") {
+            audioCtx = new AudioCtor();
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function unlockAudio() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          if (!ctx._kmfUnlocked) {
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+            ctx._kmfUnlocked = true;
+          }
+        } catch (_) {}
+      }
+
+      function scheduleTone(ctx, freq, startOffset, duration, volume, type, endFreq) {
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+        }
+        const peak = Math.max(0.01, Math.min(0.6, volume || 0.3));
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+        gain.gain.setValueAtTime(peak, Math.max(now + 0.015, now + duration - 0.025));
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.015);
+      }
+
+      function pulseVibrate(pattern) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(pattern);
+        } catch (_) {}
+      }
+
+      function playSound(kind) {
+        if (!soundEnabled) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        const playPattern = () => {
+          try {
+            if (kind === "tap") {
+              scheduleTone(ctx, 680, 0, 0.04, 0.14, "sine");
+            } else if (kind === "scan") {
+              scheduleTone(ctx, 1280, 0, 0.06, 0.28, "sine");
+            } else if (kind === "ok") {
+              scheduleTone(ctx, 880, 0, 0.09, 0.4, "triangle");
+              scheduleTone(ctx, 1175, 0.1, 0.16, 0.44, "triangle");
+              pulseVibrate([60]);
+            } else if (kind === "test") {
+              scheduleTone(ctx, 784, 0, 0.08, 0.34, "sine");
+              scheduleTone(ctx, 1046, 0.09, 0.13, 0.36, "sine");
+              pulseVibrate([40]);
+            } else if (kind === "warn") {
+              scheduleTone(ctx, 560, 0, 0.11, 0.2, "square");
+              scheduleTone(ctx, 480, 0.14, 0.15, 0.2, "square");
+              pulseVibrate([100, 60, 100]);
+            } else if (kind === "bad") {
+              scheduleTone(ctx, 290, 0, 0.15, 0.28, "sawtooth", 210);
+              scheduleTone(ctx, 220, 0.18, 0.22, 0.3, "sawtooth", 155);
+              pulseVibrate([220, 80, 220]);
+            } else if (kind === "unlock") {
+              scheduleTone(ctx, 660, 0, 0.09, 0.28, "triangle");
+              scheduleTone(ctx, 990, 0.1, 0.15, 0.32, "triangle");
+            } else if (kind === "found") {
+              scheduleTone(ctx, 920, 0, 0.09, 0.26, "sine");
+            } else if (kind === "spot") {
+              scheduleTone(ctx, 660, 0, 0.08, 0.28, "triangle");
+              scheduleTone(ctx, 880, 0.09, 0.09, 0.3, "triangle");
+              scheduleTone(ctx, 1175, 0.19, 0.16, 0.34, "triangle");
+              pulseVibrate([50, 40, 50]);
+            } else if (kind === "lock") {
+              scheduleTone(ctx, 600, 0, 0.07, 0.18, "sine");
+              scheduleTone(ctx, 420, 0.08, 0.11, 0.18, "sine");
+            } else if (kind === "error") {
+              scheduleTone(ctx, 270, 0, 0.13, 0.25, "triangle", 190);
+              pulseVibrate([120]);
+            }
+          } catch (_) {}
+        };
+
+        try {
+          if (ctx.state === "suspended") {
+            ctx.resume().then(playPattern).catch(() => {});
+          } else {
+            playPattern();
+          }
+        } catch (_) {}
+      }
+
+      // Backward-compatible alias
+      function playBeep(kind) {
+        playSound(kind);
+      }
+
+      function updateSoundButtonUI() {
+        const btn = $("soundToggleBtn");
+        if (!btn) return;
+        btn.innerHTML = soundEnabled ? "&#128266; On" : "&#128263; Off";
+        btn.classList.toggle("muted", !soundEnabled);
+        btn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+      }
+
+      // Unlock Web Audio on first user interaction anywhere on the page
+      ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+        window.addEventListener(evt, unlockAudio, { passive: true });
+      });
+
+      $("soundToggleBtn").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        try {
+          localStorage.setItem(SOUND_KEY, soundEnabled ? "1" : "0");
+        } catch (_) {}
+        updateSoundButtonUI();
+        if (soundEnabled) {
+          unlockAudio();
+          playSound("ok");
+        }
+      });
+      updateSoundButtonUI();
+
+      // ================= API & STATE =================
       async function apiCall(payload) {
         const resp = await fetch(API_URL, {
           method: "POST",
@@ -1204,33 +1376,13 @@
           throw new Error("Invalid server response. Please retry.");
         }
         if (data && data.error === "AUTH_REQUIRED") {
+          playSound("error");
           forceLock(
             "Session expired. Please enter the security password again.",
           );
           throw new Error(data.message || "Locked");
         }
         return data;
-      }
-
-      function playBeep(kind) {
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.frequency.value =
-            kind === "ok" ? 880 : kind === "warn" ? 520 : 240;
-          gain.gain.value = 0.08;
-          osc.start();
-          setTimeout(
-            () => {
-              osc.stop();
-              ctx.close();
-            },
-            kind === "ok" ? 110 : 220,
-          );
-        } catch (_) {}
       }
 
       function renderStats(stats) {
@@ -1256,7 +1408,9 @@
       function forceLock(msg) {
         stopCamera();
         sessionToken = "";
-        sessionStorage.removeItem(TOKEN_KEY);
+        try {
+          sessionStorage.removeItem(TOKEN_KEY);
+        } catch (_) {}
         $("appContainer").classList.add("hidden");
         $("lockScreen").classList.remove("hidden");
         $("passwordInput").value = "";
@@ -1271,15 +1425,17 @@
       function showPortal() {
         $("lockScreen").classList.add("hidden");
         $("appContainer").classList.remove("hidden");
-        const savedLane = localStorage.getItem(LANE_KEY);
-        if (savedLane) {
-          for (const opt of $("laneSelect").options) {
-            if (opt.value === savedLane || opt.text === savedLane) {
-              $("laneSelect").value = opt.value;
-              break;
+        try {
+          const savedLane = localStorage.getItem(LANE_KEY);
+          if (savedLane) {
+            for (const opt of $("laneSelect").options) {
+              if (opt.value === savedLane || opt.text === savedLane) {
+                $("laneSelect").value = opt.value;
+                break;
+              }
             }
           }
-        }
+        } catch (_) {}
       }
 
       // Instant client-side SVG QR with PNG fallback
@@ -1384,6 +1540,7 @@
       // ================= AUTH =================
       $("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        unlockAudio();
         const pw = $("passwordInput").value.trim();
         if (!pw) return;
         const btn = $("loginBtn");
@@ -1393,16 +1550,21 @@
         try {
           const res = await apiCall({ action: "login", password: pw });
           if (!res || !res.ok || !res.token) {
+            playSound("error");
             $("loginError").textContent =
               (res && res.message) || "Incorrect security password.";
             $("loginError").classList.remove("hidden");
             return;
           }
           sessionToken = res.token;
-          sessionStorage.setItem(TOKEN_KEY, sessionToken);
+          try {
+            sessionStorage.setItem(TOKEN_KEY, sessionToken);
+          } catch (_) {}
+          playSound("unlock");
           renderStats(res.stats);
           showPortal();
         } catch (err) {
+          playSound("error");
           $("loginError").textContent =
             err.message || "Network error. Please retry.";
           $("loginError").classList.remove("hidden");
@@ -1413,6 +1575,7 @@
       });
 
       $("lockBtn").addEventListener("click", async () => {
+        playSound("lock");
         const oldTok = sessionToken;
         forceLock("");
         if (oldTok) {
@@ -1426,14 +1589,20 @@
         }
       });
 
-      $("refreshStatsBtn").addEventListener("click", () => refreshStats(true));
-      $("laneSelect").addEventListener("change", () =>
-        localStorage.setItem(LANE_KEY, $("laneSelect").value),
-      );
+      $("refreshStatsBtn").addEventListener("click", () => {
+        playSound("tap");
+        refreshStats(true);
+      });
+      $("laneSelect").addEventListener("change", () => {
+        try {
+          localStorage.setItem(LANE_KEY, $("laneSelect").value);
+        } catch (_) {}
+      });
 
       // ================= TABS =================
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          playSound("tap");
           const target = btn.dataset.tab;
           document
             .querySelectorAll(".tab-btn")
@@ -1448,7 +1617,9 @@
       // ================= CAMERA & VERIFICATION =================
       async function startCamera() {
         if (camRunning) return;
+        unlockAudio();
         if (typeof window.Html5Qrcode === "undefined") {
+          playSound("error");
           $("camStatus").textContent =
             "QR camera library still loading — please tap again.";
           return;
@@ -1469,6 +1640,8 @@
           $("camStatus").textContent =
             "Scanner active — point at guest QR pass.";
         } catch (err) {
+          html5Qr = null;
+          playSound("error");
           $("camStatus").textContent =
             "Camera access denied or unavailable. Use manual Pass ID below.";
         }
@@ -1480,6 +1653,7 @@
           await html5Qr.stop();
           html5Qr.clear();
         } catch (_) {}
+        html5Qr = null;
         camRunning = false;
         $("camToggleBtn").textContent = "Start Camera";
         $("camToggleBtn").classList.remove("btn-red");
@@ -1488,11 +1662,13 @@
       }
 
       $("camToggleBtn").addEventListener("click", () => {
+        playSound("tap");
         if (camRunning) stopCamera();
         else startCamera();
       });
 
       function onQrDecoded(text) {
+        if (verifyBusy) return;
         const code = String(text || "")
           .trim()
           .toUpperCase();
@@ -1501,6 +1677,7 @@
         if (code === lastScannedCode && now - lastScannedAt < 3500) return;
         lastScannedCode = code;
         lastScannedAt = now;
+        playSound("scan");
         verifyPass(code);
       }
 
@@ -1575,7 +1752,7 @@
             second: "2-digit",
           });
           if (res.valid) {
-            playBeep("ok");
+            playSound(res.isTest ? "test" : "ok");
             showVerifyBanner(
               "rb-ok",
               res.reason || "PERMITTED",
@@ -1595,7 +1772,7 @@
               res.reason === "RETRY" ||
               res.reason === "ALREADY SCANNED" ||
               res.reason === "JUST VERIFIED ON THIS LANE";
-            playBeep(isWarn ? "warn" : "bad");
+            playSound(isWarn ? "warn" : "bad");
             showVerifyBanner(
               isWarn ? "rb-warn" : "rb-bad",
               res.reason || "DENIED",
@@ -1612,7 +1789,7 @@
           }
         } catch (err) {
           if (err.message !== "Locked") {
-            playBeep("bad");
+            playSound("bad");
             showVerifyBanner(
               "rb-bad",
               "NETWORK ERROR",
@@ -1626,12 +1803,14 @@
         }
       }
 
-      $("manualVerifyBtn").addEventListener("click", () =>
-        verifyPass($("manualPassInput").value),
-      );
+      $("manualVerifyBtn").addEventListener("click", () => {
+        unlockAudio();
+        verifyPass($("manualPassInput").value);
+      });
       $("manualPassInput").addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
+          unlockAudio();
           verifyPass($("manualPassInput").value);
         }
       });
@@ -1639,6 +1818,7 @@
       // ================= FIND PASS =================
       $("findForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        unlockAudio();
         const q = $("findInput").value.trim();
         if (!q) return;
         const btn = $("findBtn");
@@ -1654,16 +1834,20 @@
             query: q,
           });
           if (res.found && res.passes && res.passes.length) {
+            playSound("found");
             $("findStatus").textContent =
               "Found " + res.passes.length + " pass(es).";
             renderPassCards($("findResults"), res.passes);
           } else {
+            playSound("error");
             $("findStatus").textContent =
               (res && res.message) || "No matching passes found.";
           }
         } catch (err) {
-          if (err.message !== "Locked")
+          if (err.message !== "Locked") {
+            playSound("error");
             $("findStatus").textContent = err.message || "Lookup failed.";
+          }
         } finally {
           btn.disabled = false;
           btn.textContent = "Find Passes";
@@ -1702,6 +1886,7 @@
 
       $("spotForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        unlockAudio();
         const total = parseInt($("spotTotal").value, 10) || 1;
         const extraGuests = [];
         for (let i = 2; i <= total; i++) {
@@ -1737,6 +1922,7 @@
                 : "Spot Desk - 1",
           });
           if (!res || !res.ok) {
+            playSound("error");
             $("spotBanner").className = "result-banner rb-bad";
             $("spotBanner").innerHTML =
               '<div class="rb-tag">SPOT ERROR</div><div class="rb-title">' +
@@ -1745,6 +1931,7 @@
             $("spotBanner").classList.remove("hidden");
             return;
           }
+          playSound("spot");
           if (res.stats) renderStats(res.stats);
           const emSt = String(res.emailStatus || "NO EMAIL").toUpperCase();
           const bCls =
@@ -1775,6 +1962,7 @@
           rebuildExtraGuestFields();
         } catch (err) {
           if (err.message !== "Locked") {
+            playSound("error");
             $("spotBanner").className = "result-banner rb-bad";
             $("spotBanner").innerHTML =
               '<div class="rb-tag">NETWORK ERROR</div><div class="rb-title">Retry safely (no duplicate)</div><div class="rb-sub">' +
