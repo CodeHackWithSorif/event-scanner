@@ -522,7 +522,12 @@
     }
 
     #qrReader { width: 100%; }
-    #qrReader video { border-radius: 12px; object-fit: cover; }
+    #qrReader video {
+      width: 100% !important;
+      height: auto !important;
+      border-radius: 12px;
+      object-fit: cover;
+    }
 
     .viewfinder-overlay {
       position: absolute;
@@ -1638,7 +1643,6 @@
           return;
         }
 
-        // Preserve exact guest slot positions so blank Guest 2 never shifts Guest 3
         const extras = [];
         document.querySelectorAll(".extra-guest-input").forEach((inp) => {
           const gNum = inp.dataset.guest;
